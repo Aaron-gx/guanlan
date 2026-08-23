@@ -1,6 +1,7 @@
 services:
   backend:
     build: ./backend
+    image: mingli/backend:latest
     environment:
       - MINGLI_DATA_DIR=/data
       - MINGLI_CORS_ORIGINS=${MINGLI_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
@@ -16,6 +17,7 @@ services:
       context: ./frontend
       args:
         - BACKEND_URL=http://backend:8000
+    image: mingli/frontend:latest
     ports:
       - "3000:3000"
     depends_on:
