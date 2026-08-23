@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
 import time
 from collections import defaultdict, deque
 
@@ -82,7 +83,8 @@ def set_session_cookie(response: Response, username: str) -> None:
         create_session_token(username),
         httponly=True,
         samesite="lax",
-        secure=False,  # 公网 HTTPS 部署时经环境变量切换
+        # HTTPS 部署经 MINGLI_COOKIE_SECURE=1 切换，Cookie 仅经加密信道传输
+        secure=os.environ.get("MINGLI_COOKIE_SECURE", "").lower() in ("1", "true"),
         max_age=config.SESSION_TTL_SECONDS,
         path="/",
     )

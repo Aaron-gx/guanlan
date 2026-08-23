@@ -18,3 +18,6 @@ mingli/data/*.db-journal
 # 系统杂项
 .DS_Store
 Thumbs.db
+
+# 参考用第三方项目，不入库
+github/
