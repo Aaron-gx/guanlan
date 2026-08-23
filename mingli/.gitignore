@@ -1,0 +1,20 @@
+# 数据与密钥（绝不入库）
+data/
+*.db
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+out/
+
+# 系统
+.DS_Store
+Thumbs.db
+cookies.txt

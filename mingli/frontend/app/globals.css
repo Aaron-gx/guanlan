@@ -1,0 +1,628 @@
+/* 观澜 · globals v5 —— 跃渊报告风
+ * 宏结构：Topbar（品牌 + Tab）+ 1180px 居中 Shell
+ * 层次：米白底 + 白卡 1px 描边，不用投影；标签一律胶囊，与卡片圆角形成层级区分。
+ * 依据：视觉设计规范.md + 命理系统_P0_demo.html
+ */
+
+@import "../tokens.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Material Symbols 图标字体（自托管，勿删） ──────
+ * block：加载完成前隐藏字形文本，杜绝图标名以英文单词形式出现在页面上。
+ */
+@font-face {
+  font-family: "Material Symbols Outlined";
+  font-style: normal;
+  font-weight: 100 700;
+  src: url("/fonts/material-symbols.woff2") format("woff2");
+  font-display: block;
+}
+
+/* ── 基础 ─────────────────────────────────────────── */
+
+/* 数字输入去掉步进箭头（Windows Chrome 下箭头会挤占年份数字宽度） */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+html {
+  /* 2026-08-23 全站字号定版：17px 根（正文 15px；先 1.25 倍放大后按用户反馈小幅回调） */
+  font-size: 1.0625rem;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.serif {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--brand-light);
+  color: var(--brand-dark);
+}
+
+/* 细滚动条（数据表 / 时间轴区域） */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #dcd9cd;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c9c5b6;
+}
+
+/* ── Material Symbols 图标 ───────────────────────── */
+.ms-icon {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  overflow: hidden;
+  max-width: 1.25em;
+  max-height: 1.25em;
+  vertical-align: middle;
+  -webkit-font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  user-select: none;
+}
+.ms-icon.fill {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* ── 排版工具 ─────────────────────────────────────── */
+.label-caps {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+}
+.label-caps.normal-case {
+  letter-spacing: 0.03em;
+}
+.data-mono {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* eyebrow：demo 页首小标（金色圆点 + 墨绿间隔字） */
+.eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.eyebrow .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ── 五行五色（demo class 命名） ─────────────────── */
+/* 色块版：文字 + 浅底（干支块 / mini-pill） */
+.el-gold { color: var(--gold); background: var(--gold-bg); }
+.el-wood { color: var(--wood); background: var(--wood-bg); }
+.el-water { color: var(--water); background: var(--water-bg); }
+.el-fire { color: var(--fire); background: var(--fire-bg); }
+.el-earth { color: var(--earth); background: var(--earth-bg); }
+/* 文字版：仅强调色 */
+.el-gold-t { color: var(--gold); }
+.el-wood-t { color: var(--wood); }
+.el-water-t { color: var(--water); }
+.el-fire-t { color: var(--fire); }
+.el-earth-t { color: var(--earth); }
+
+/* v4 命名兼容（文字色） */
+.wx-jin { color: var(--gold); }
+.wx-mu { color: var(--wood); }
+.wx-shui { color: var(--water); }
+.wx-huo { color: var(--fire); }
+.wx-tu { color: var(--earth); }
+.wx-jin .wx-dot, .dot-jin { background: var(--gold); }
+.wx-mu .wx-dot, .dot-mu { background: var(--wood); }
+.wx-shui .wx-dot, .dot-shui { background: var(--water); }
+.wx-huo .wx-dot, .dot-huo { background: var(--fire); }
+.wx-tu .wx-dot, .dot-tu { background: var(--earth); }
+
+/* 干支色块（demo .gz-wrap）：衬线 + 五行浅底胶囊 */
+.gz-wrap {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 600;
+  padding: 4px 14px;
+  border-radius: 6px;
+}
+.mini-pill {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+
+/* 隐藏滚动条（Tab 条横向滚动用） */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── 卡片（Tonal Layers：1px 描边，无投影） ─────── */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.panel-hover:hover {
+  border-color: var(--brand);
+  transform: translateY(-1px);
+}
+
+/* 半透明浮层（AI 深读区） */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+}
+
+/* 提示块：墨绿浅底（demo .rizhu-note 同族） */
+.alert {
+  background: var(--brand-light);
+  border: none;
+  border-left: 3px solid var(--brand);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+/* ── 标签：一律胶囊（20px），与卡片圆角形成层级 ── */
+/* 默认：描边空心（demo .tag） */
+.tag,
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  color: var(--ink-light);
+  background: transparent;
+}
+
+/* 语义实心底：关系 / AI */
+.badge-ai,
+.badge-self { background: var(--brand-light); color: var(--brand); border-color: transparent; }
+.badge-family { background: var(--wood-bg); color: var(--wood); border-color: transparent; }
+.badge-friend { background: var(--water-bg); color: var(--water); border-color: transparent; }
+
+/* 墨绿胶囊关键词（demo .kw：喜用速览等） */
+.kw {
+  font-size: 0.75rem;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: var(--brand-light);
+  color: var(--brand);
+}
+.kw-void {
+  background: var(--border-soft);
+  color: var(--ink-light);
+}
+
+/* 「需 AI 深读」：唯一允许的暖色警示（--fire 组合，非五行语义） */
+.need-ai {
+  display: inline-block;
+  font-size: 0.6875rem;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  color: var(--fire);
+  background: var(--fire-bg);
+}
+
+/* 神煞小标签（demo .shensha-tag） */
+.shensha-tag {
+  display: inline-block;
+  background: var(--brand-light);
+  color: var(--brand);
+  padding: 1px 6px;
+  border-radius: 10px;
+  margin: 1px;
+  font-size: 0.6875rem;
+}
+
+/* 证据标签（demo .ev-tag） */
+.ev-tag {
+  font-size: 0.71875rem;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+  color: var(--ink-light);
+}
+
+.kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-light);
+}
+
+/* ── 表单控件（demo：聚焦只变色，不加阴影） ─────── */
+.field {
+  width: 100%;
+  height: 38px;
+  padding: 0 11px;
+  font-size: 0.875rem;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: #fdfcf9;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  appearance: none;
+}
+
+textarea.field {
+  height: auto;
+  padding: 9px 11px;
+}
+
+.field:hover {
+  border-color: var(--color-border-strong);
+}
+
+.field:focus {
+  border-color: var(--brand);
+  outline: none;
+  background: var(--panel);
+}
+
+.field[data-state="error"] {
+  border-color: var(--color-danger);
+}
+
+.field:disabled {
+  background: var(--surface-container);
+  color: var(--ink-light);
+  cursor: not-allowed;
+}
+
+select.field {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b6b66' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+}
+
+/* ── 按钮（demo：墨绿实底 / ghost 描边） ─────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  height: 40px;
+  padding: 0 22px;
+  font-size: 0.875rem;
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--on-brand);
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+
+.btn:active {
+  transform: scale(0.985);
+}
+
+.btn:disabled,
+.btn[data-state="loading"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 次级动作：Ghost · 透明底 + 墨绿描边，hover 填充浅底 */
+.btn-ghost {
+  color: var(--brand);
+  background: transparent;
+  border-color: var(--brand);
+}
+
+.btn-ghost:hover {
+  background: var(--brand-light);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+/* ── 分段控件（demo .seg：贴边二选一，选中墨绿实底） ── */
+.segmented {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #fdfcf9;
+}
+
+.segmented button {
+  flex: 1;
+  padding: 8px 14px;
+  font-size: 0.84375rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+  color: var(--ink-light);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.segmented button:hover {
+  color: var(--brand);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.segmented button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── 五行力度条（demo：7px 轨道） ────────────────── */
+.wuxing-bar-track {
+  height: 7px;
+  background: var(--border-soft);
+  border-radius: 4px;
+  overflow: hidden;
+  flex: 1;
+}
+.wuxing-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+/* ── 大运时间轴（demo .dy-item） ─────────────────── */
+.dy-item {
+  min-width: 78px;
+  text-align: center;
+  padding: 12px 6px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  cursor: pointer;
+}
+.dy-item:hover {
+  border-color: var(--brand);
+}
+.dy-item.cur {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.dy-item.cur .dy-age,
+.dy-item.cur .dy-year {
+  color: #e8f0ee;
+}
+.dy-item.cur .dy-gz,
+.dy-item.cur .dy-gz * {
+  color: var(--on-brand) !important;
+}
+
+/* ── 专业层折叠（demo .pro-toggle / .pro-body） ──── */
+.pro-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: var(--brand-light);
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  user-select: none;
+}
+.pro-toggle .l {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--brand);
+  font-weight: 600;
+}
+.pro-toggle .arrow {
+  color: var(--brand);
+}
+.pro-toggle.open .arrow {
+  transform: rotate(90deg);
+}
+.pro-body {
+  display: none;
+  padding: 18px 4px 4px;
+}
+.pro-body.open {
+  display: block;
+}
+
+/* ── verdict 卡：全页唯一深色反色卡（demo） ──────── */
+.verdict-card {
+  background: var(--brand);
+  color: var(--on-brand);
+  border-radius: 12px;
+  padding: 26px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.verdict-card .kicker-line {
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  color: #b9ccc6;
+  margin-bottom: 8px;
+}
+.verdict-card h2 {
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  color: var(--on-brand);
+  line-height: 1.5;
+  font-weight: 600;
+}
+.verdict-card .sub {
+  font-size: 0.8125rem;
+  color: #c7d6d1;
+  margin-top: 8px;
+}
+
+/* 报告 section 标题（demo .section-title） */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.section-title h3 {
+  font-size: 0.9375rem;
+}
+.section-title .line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* 旺衰倾向盒（demo .tendency-box） */
+.tendency-box {
+  padding: 12px 14px;
+  background: #fdfcf9;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+}
+.tendency-box .lead {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--brand);
+}
+.tendency-box .desc {
+  font-size: 0.75rem;
+  color: var(--ink-light);
+  margin-top: 4px;
+  line-height: 1.6;
+}
+
+/* 免责声明（demo .disclaimer） */
+.disclaimer {
+  padding: 16px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-xl);
+  font-size: 0.75rem;
+  color: var(--ink-light);
+  line-height: 1.8;
+}
+.disclaimer b {
+  color: var(--brand);
+}
+
+/* ── 滚动叙事段 ─────────────────────────────────── */
+.ritual-section {
+  padding: var(--space-2xl) 0;
+  border-top: 1px solid var(--border);
+}
+
+/* ── 减少动态 ───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+  }
+}
+
+/* ── 打印 ───────────────────────────────────────── */
+@media print {
+  .field, .btn, nav, aside, .print\:hidden {
+    display: none !important;
+  }
+  .panel, .glass-panel {
+    box-shadow: none;
+    backdrop-filter: none;
+    background: #fff;
+  }
+  body {
+    background: #fff;
+  }
+}

@@ -1,0 +1,690 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap');
+
+:root{
+  --brand:#1e3a34; --brand-light:#e8f0ee; --brand-dark:#142722;
+  --bg:#faf9f5; --panel:#ffffff; --ink:#2a2a28; --ink-light:#6b6b66;
+  --border:#e6e4dc; --border-soft:#efeee7;
+  --gold:#b8891e; --wood:#3e7a4f; --water:#2f6d9e; --fire:#c0392b; --earth:#9a6a3a;
+  --gold-bg:#faf3e2; --wood-bg:#e9f2ec; --water-bg:#e8f1f7; --fire-bg:#fbeae8; --earth-bg:#f3ece2;
+}
+*{box-sizing:border-box;}
+#mls-root{
+  font-family:"Noto Sans SC","PingFang SC",-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink); min-height:100vh; line-height:1.6;
+  font-size:14px; -webkit-font-smoothing:antialiased;
+}
+#mls-root .serif{ font-family:"Noto Serif SC","Songti SC",serif; }
+#mls-root h1,#mls-root h2,#mls-root h3{ font-family:"Noto Serif SC","Songti SC",serif; font-weight:600; margin:0; color:var(--ink); }
+
+/* ---------- Top shell ---------- */
+.mls-shell{ max-width:1180px; margin:0 auto; padding:0 28px 80px; }
+.mls-topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:22px 28px; max-width:1180px; margin:0 auto; border-bottom:1px solid var(--border);
+}
+.mls-brand{ display:flex; align-items:center; gap:10px; }
+.mls-brand .mark{
+  width:30px; height:30px; border-radius:3px; background:var(--brand);
+  display:flex; align-items:center; justify-content:center; color:#f4f1e8; font-size:15px; font-family:"Noto Serif SC",serif;
+}
+.mls-brand .name{ font-family:"Noto Serif SC",serif; font-size:17px; font-weight:600; letter-spacing:.5px; }
+.mls-brand .sub{ font-size:11px; color:var(--ink-light); letter-spacing:1px; margin-top:1px; }
+
+.mls-tabs{ display:flex; gap:2px; background:var(--brand-light); padding:3px; border-radius:8px; }
+.mls-tab{
+  padding:8px 18px; font-size:13px; border-radius:6px; cursor:pointer; color:var(--brand); user-select:none;
+  transition:background .15s, color .15s; letter-spacing:.3px; white-space:nowrap;
+}
+.mls-tab:hover{ background:rgba(30,58,52,.08); }
+.mls-tab.active{ background:var(--brand); color:#f4f1e8; }
+
+.mls-view{ display:none; padding-top:32px; }
+.mls-view.active{ display:block; animation:mlsFade .25s ease; }
+@keyframes mlsFade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+/* ---------- shared bits ---------- */
+.eyebrow{
+  font-size:11px; letter-spacing:2px; color:var(--brand); text-transform:uppercase;
+  display:flex; align-items:center; gap:8px; margin-bottom:10px; font-weight:600;
+}
+.eyebrow .dot{ width:5px; height:5px; border-radius:50%; background:var(--gold); }
+.panel{ background:var(--panel); border:1px solid var(--border); border-radius:10px; }
+.tag{ display:inline-flex; align-items:center; gap:4px; font-size:11px; padding:3px 9px; border-radius:20px; border:1px solid var(--border); color:var(--ink-light); }
+.btn{
+  font-family:inherit; font-size:13px; padding:10px 22px; border-radius:7px; border:1px solid var(--brand);
+  background:var(--brand); color:#f4f1e8; cursor:pointer; letter-spacing:.5px; transition:opacity .15s;
+}
+.btn:hover{ opacity:.88; }
+.btn.ghost{ background:transparent; color:var(--brand); }
+.btn.ghost:hover{ background:var(--brand-light); opacity:1; }
+
+/* ============ VIEW 1: 首页 ============ */
+.mls-hero{ display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:28px; gap:20px; flex-wrap:wrap; }
+.mls-hero h1{ font-size:26px; }
+.mls-hero p{ color:var(--ink-light); margin-top:8px; max-width:460px; font-size:13px; }
+
+.home-grid{ display:grid; grid-template-columns:380px 1fr; gap:24px; align-items:start; }
+@media (max-width:920px){ .home-grid{ grid-template-columns:1fr; } }
+
+.form-panel{ padding:24px; }
+.form-panel h3{ font-size:15px; margin-bottom:4px; }
+.form-panel .hint{ font-size:12px; color:var(--ink-light); margin-bottom:18px; }
+.f-row{ margin-bottom:14px; }
+.f-row label{ display:block; font-size:12px; color:var(--ink-light); margin-bottom:6px; letter-spacing:.3px; }
+.f-input, .f-select{
+  width:100%; padding:9px 11px; border:1px solid var(--border); border-radius:6px; background:#fdfcf9;
+  font-family:inherit; font-size:13px; color:var(--ink);
+}
+.f-input:focus, .f-select:focus{ outline:none; border-color:var(--brand); }
+.f-split{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.seg{ display:flex; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+.seg button{
+  flex:1; padding:8px 0; background:#fdfcf9; border:none; font-family:inherit; font-size:12.5px; color:var(--ink-light); cursor:pointer;
+}
+.seg button.on{ background:var(--brand); color:#f4f1e8; }
+.leap-row{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ink-light); margin-top:2px; }
+.leap-row input{ accent-color:var(--brand); }
+.form-panel .btn{ width:100%; margin-top:6px; }
+.form-note{ font-size:11px; color:var(--ink-light); margin-top:10px; line-height:1.7; border-top:1px dashed var(--border); padding-top:12px; }
+
+.persons-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.persons-head h3{ font-size:15px; }
+.persons-head .count{ font-size:12px; color:var(--ink-light); }
+.person-list{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:600px){ .person-list{ grid-template-columns:1fr; } }
+.p-card{
+  background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 18px; cursor:pointer;
+  transition:border-color .15s, transform .15s;
+}
+.p-card:hover{ border-color:var(--brand); transform:translateY(-1px); }
+.p-card .row1{ display:flex; justify-content:space-between; align-items:flex-start; }
+.p-card .who{ font-family:"Noto Serif SC",serif; font-size:16px; font-weight:600; }
+.p-card .rel{ font-size:11px; color:var(--ink-light); margin-top:2px; }
+.p-card .badge{ font-size:10px; padding:2px 8px; border-radius:20px; }
+.badge.self{ background:var(--brand-light); color:var(--brand); }
+.badge.family{ background:var(--wood-bg); color:var(--wood); }
+.badge.friend{ background:var(--water-bg); color:var(--water); }
+.p-card .meta{ margin-top:12px; font-size:11.5px; color:var(--ink-light); display:flex; gap:14px; }
+.p-card .pillars-mini{ margin-top:10px; display:flex; gap:6px; }
+.mini-pill{ font-size:11px; padding:3px 7px; border-radius:4px; font-family:"Noto Serif SC",serif; }
+.p-card.addnew{ display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; border-style:dashed; color:var(--ink-light); }
+.p-card.addnew:hover{ color:var(--brand); }
+
+/* ============ VIEW 2: 排盘工作台 ============ */
+.wb-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+.wb-who{ display:flex; align-items:baseline; gap:12px; }
+.wb-who h1{ font-size:24px; }
+.wb-tags{ display:flex; gap:8px; margin-top:8px; }
+.wb-actions{ display:flex; gap:8px; }
+.wb-actions .btn{ padding:8px 16px; font-size:12.5px; }
+
+.wb-grid{ display:grid; grid-template-columns:1fr 300px; gap:22px; align-items:start; }
+@media (max-width:980px){ .wb-grid{ grid-template-columns:1fr; } }
+
+/* four pillars table */
+.pillars-panel{ padding:22px 22px 20px; }
+.pillars-panel h3{ font-size:14px; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+.pillars-panel h3 .n{ font-size:11px; color:var(--ink-light); font-family:"Noto Sans SC",sans-serif; font-weight:400; }
+.four-pillars{ width:100%; border-collapse:collapse; }
+.four-pillars th{
+  font-size:11px; color:var(--ink-light); font-weight:500; text-align:center; padding-bottom:10px; letter-spacing:1px;
+}
+.four-pillars td{ text-align:center; padding:9px 6px; border-top:1px solid var(--border-soft); font-size:13px; }
+.four-pillars td:first-child{ text-align:left; color:var(--ink-light); font-size:11.5px; white-space:nowrap; width:74px; }
+.gz{ font-family:"Noto Serif SC",serif; font-size:22px; font-weight:600; padding:12px 6px !important; border-radius:6px; }
+.gz-wrap{ display:inline-block; padding:4px 14px; border-radius:6px; }
+.el-gold{ color:var(--gold); background:var(--gold-bg); }
+.el-wood{ color:var(--wood); background:var(--wood-bg); }
+.el-water{ color:var(--water); background:var(--water-bg); }
+.el-fire{ color:var(--fire); background:var(--fire-bg); }
+.el-earth{ color:var(--earth); background:var(--earth-bg); }
+.el-gold-t{ color:var(--gold); } .el-wood-t{ color:var(--wood); } .el-water-t{ color:var(--water); } .el-fire-t{ color:var(--fire); } .el-earth-t{ color:var(--earth); }
+.shensha-cell{ font-size:10.5px; color:var(--ink-light); }
+.shensha-tag{ display:inline-block; background:var(--brand-light); color:var(--brand); padding:1px 6px; border-radius:10px; margin:1px; font-size:10px; }
+.rizhu-note{ margin-top:12px; font-size:11.5px; color:var(--ink-light); background:var(--brand-light); border-radius:6px; padding:8px 12px; }
+.rizhu-note b{ color:var(--brand); }
+
+/* basic info strip */
+.basic-strip{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border-radius:10px; overflow:hidden; margin-top:20px; }
+.basic-item{ background:var(--panel); padding:14px 16px; }
+.basic-item .label{ font-size:10.5px; color:var(--ink-light); letter-spacing:.5px; margin-bottom:5px; }
+.basic-item .val{ font-family:"Noto Serif SC",serif; font-size:15px; font-weight:600; }
+.basic-item .sub{ font-size:10.5px; color:var(--ink-light); margin-top:3px; }
+
+/* time normalization card */
+.time-card{ margin-top:20px; padding:18px 20px; }
+.time-card h3{ font-size:13px; margin-bottom:12px; }
+.time-rows{ display:grid; grid-template-columns:1fr 1fr; gap:10px 24px; font-size:12px; }
+.time-rows .kv{ display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--border-soft); }
+.time-rows .kv span:first-child{ color:var(--ink-light); }
+.time-rows .kv span:last-child{ font-family:"Noto Serif SC",serif; }
+.time-foot{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+
+/* dayun timeline */
+.dayun-panel{ margin-top:20px; padding:20px 22px; }
+.dayun-panel h3{ font-size:13px; margin-bottom:4px; }
+.dayun-panel .hint{ font-size:11px; color:var(--ink-light); margin-bottom:16px; }
+.dayun-track{ display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; }
+.dy-item{
+  min-width:78px; text-align:center; padding:12px 6px; border-radius:8px; border:1px solid var(--border); cursor:pointer;
+  transition:border-color .15s, background .15s;
+}
+.dy-item:hover{ border-color:var(--brand); }
+.dy-item.cur{ background:var(--brand); border-color:var(--brand); }
+.dy-item.cur .dy-age, .dy-item.cur .dy-year{ color:#e8f0ee; }
+.dy-item.cur .dy-gz{ color:#f4f1e8; }
+.dy-age{ font-size:10px; color:var(--ink-light); }
+.dy-gz{ font-family:"Noto Serif SC",serif; font-size:16px; font-weight:600; margin:4px 0; }
+.dy-year{ font-size:9.5px; color:var(--ink-light); }
+.dy-detail{ margin-top:14px; background:var(--brand-light); border-radius:8px; padding:12px 16px; font-size:12px; color:var(--ink); }
+.dy-detail b{ color:var(--brand); }
+
+/* sidebar */
+.side-panel{ padding:18px 20px; margin-bottom:18px; }
+.side-panel h3{ font-size:13px; margin-bottom:14px; }
+.wx-bar-row{ display:flex; align-items:center; gap:10px; margin-bottom:9px; font-size:11.5px; }
+.wx-bar-row .lb{ width:26px; }
+.wx-bar-track{ flex:1; height:7px; background:var(--border-soft); border-radius:4px; overflow:hidden; }
+.wx-bar-fill{ height:100%; border-radius:4px; }
+.wx-bar-row .pct{ width:32px; text-align:right; color:var(--ink-light); }
+.tendency-box{ margin-top:6px; padding:12px 14px; background:#fdfcf9; border:1px solid var(--border-soft); border-radius:8px; }
+.tendency-box .lead{ font-family:"Noto Serif SC",serif; font-size:15px; font-weight:600; color:var(--brand); }
+.tendency-box .desc{ font-size:11px; color:var(--ink-light); margin-top:4px; line-height:1.6; }
+.kw-list{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.kw{ font-size:11px; padding:3px 9px; border-radius:20px; background:var(--brand-light); color:var(--brand); }
+.void-note{ font-size:11.5px; color:var(--ink-light); margin-top:4px; }
+
+/* ============ VIEW 3: 报告 ============ */
+.rp-eyebrow{ display:flex; align-items:center; gap:10px; font-size:11.5px; color:var(--ink-light); margin-bottom:8px; }
+.rp-eyebrow .chip{ background:var(--brand-light); color:var(--brand); padding:2px 9px; border-radius:20px; font-size:10.5px; }
+.rp-head{ margin-bottom:24px; }
+.rp-head h1{ font-size:24px; margin-bottom:6px; }
+
+.verdict-card{
+  background:var(--brand); color:#f4f1e8; border-radius:12px; padding:26px 30px; margin-bottom:24px;
+  display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap;
+}
+.verdict-card .left .kicker{ font-size:11px; letter-spacing:2px; color:#b9ccc6; margin-bottom:8px; }
+.verdict-card .left h2{ font-family:"Noto Serif SC",serif; font-size:21px; color:#f4f1e8; line-height:1.5; }
+.verdict-card .left .sub{ font-size:12px; color:#c7d6d1; margin-top:8px; }
+.confidence{ text-align:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:14px 22px; }
+.confidence .lv{ font-family:"Noto Serif SC",serif; font-size:18px; }
+.confidence .lb{ font-size:10px; color:#c7d6d1; margin-top:4px; letter-spacing:1px; }
+
+.section{ margin-bottom:26px; }
+.section-title{ display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.section-title h3{ font-size:15px; }
+.section-title .line{ flex:1; height:1px; background:var(--border); }
+
+.xiyong-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+@media (max-width:760px){ .xiyong-grid{ grid-template-columns:repeat(2,1fr); } }
+.xy-card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center; }
+.xy-mark{ font-size:16px; margin-bottom:4px; }
+.xy-mark.yes{ color:var(--brand); }
+.xy-mark.no{ color:var(--ink-light); }
+.xy-el{ font-family:"Noto Serif SC",serif; font-size:15px; font-weight:600; margin-bottom:3px; }
+.xy-word{ font-size:10.5px; color:var(--ink-light); }
+
+.domain-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+@media (max-width:760px){ .domain-grid{ grid-template-columns:repeat(2,1fr); } }
+.domain-card{ background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px; }
+.domain-card .name{ font-family:"Noto Serif SC",serif; font-size:14px; font-weight:600; margin-bottom:6px; }
+.domain-card .txt{ font-size:11.5px; color:var(--ink-light); line-height:1.6; }
+.domain-card .need-ai{ display:inline-block; margin-top:9px; font-size:10px; color:var(--fire); background:var(--fire-bg); padding:2px 8px; border-radius:20px; }
+
+.pro-toggle{
+  display:flex; align-items:center; justify-content:space-between; padding:14px 18px; background:var(--brand-light);
+  border-radius:10px; cursor:pointer; user-select:none;
+}
+.pro-toggle .l{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--brand); font-weight:600; }
+.pro-toggle .arrow{ transition:transform .2s; color:var(--brand); }
+.pro-toggle.open .arrow{ transform:rotate(90deg); }
+.pro-body{ display:none; padding:18px 4px 4px; }
+.pro-body.open{ display:block; }
+.pro-block{ margin-bottom:16px; padding:16px 18px; background:var(--panel); border:1px solid var(--border); border-radius:10px; }
+.pro-block h4{ font-family:"Noto Serif SC",serif; font-size:13px; margin-bottom:8px; color:var(--brand); }
+.pro-block .txt{ font-size:12px; color:var(--ink); line-height:1.75; }
+.pro-block .src{ margin-top:10px; font-size:10.5px; color:var(--ink-light); border-top:1px dashed var(--border-soft); padding-top:8px; }
+
+.evidence-strip{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.ev-tag{ font-size:10.5px; padding:3px 9px; border-radius:20px; border:1px solid var(--border); color:var(--ink-light); }
+
+.disclaimer{ margin-top:30px; padding:16px 20px; border:1px dashed var(--border); border-radius:10px; font-size:11px; color:var(--ink-light); line-height:1.8; }
+.disclaimer b{ color:var(--brand); }
+</style>
+
+<div id="mls-root">
+  <div class="mls-topbar">
+    <div class="mls-brand">
+      <div class="mark">觀</div>
+      <div>
+        <div class="name">觀瀾 · 命理研究工作台</div>
+        <div class="sub">P0 · 八字地基</div>
+      </div>
+    </div>
+    <div class="mls-tabs">
+      <div class="mls-tab active" data-view="home">首页</div>
+      <div class="mls-tab" data-view="workbench">排盘工作台</div>
+      <div class="mls-tab" data-view="report">轻规则报告</div>
+    </div>
+  </div>
+
+  <div class="mls-shell">
+
+    <!-- ============ VIEW 1: 首页 ============ -->
+    <div class="mls-view active" id="view-home">
+      <div class="mls-hero">
+        <div>
+          <h1>我的命盘</h1>
+          <p>输入原始出生信息，后端统一完成农历换算与真太阳时校正。已存盘的人物无需重填，直接点击进入排盘工作台。</p>
+        </div>
+        <span class="tag"><span class="dot" style="width:5px;height:5px;border-radius:50%;background:var(--wood);display:inline-block;"></span>历法口径 v1 · lunar-python</span>
+      </div>
+
+      <div class="home-grid">
+        <!-- 表单 -->
+        <div class="form-panel panel">
+          <h3>新建人物档案</h3>
+          <div class="hint">原始输入将被完整保留，不会被标准化结果覆盖</div>
+
+          <div class="f-row">
+            <label>称呼</label>
+            <input class="f-input" placeholder="如：本人 / 阿明 / 妈妈" value="本人">
+          </div>
+
+          <div class="f-split">
+            <div class="f-row">
+              <label>性别</label>
+              <div class="seg"><button class="on">乾造</button><button>坤造</button></div>
+            </div>
+            <div class="f-row">
+              <label>与我关系</label>
+              <select class="f-select">
+                <option>本人</option><option>家人</option><option>朋友</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="f-row">
+            <label>历法</label>
+            <div class="seg"><button class="on">公历</button><button>农历</button></div>
+          </div>
+          <div class="leap-row" style="margin-bottom:14px;">
+            <input type="checkbox" id="leapchk" disabled><label for="leapchk">此月为闰月</label>
+          </div>
+
+          <div class="f-split">
+            <div class="f-row"><label>出生日期</label><input class="f-input" value="1990-05-15"></div>
+            <div class="f-row"><label>出生时间</label><input class="f-input" value="10:00"></div>
+          </div>
+
+          <div class="f-row">
+            <label>出生地</label>
+            <input class="f-input" value="广东省深圳市">
+          </div>
+          <div class="f-split">
+            <div class="f-row"><label>经度（可手工修正）</label><input class="f-input" value="114.1° E"></div>
+            <div class="f-row"><label>时区</label><input class="f-input" value="Asia/Shanghai" disabled></div>
+          </div>
+
+          <button class="btn">提交并标准化时间</button>
+          <div class="form-note">
+            提交后仅做「公历/农历转换 + 真太阳时校正」，不在前端排最终四柱。<br>
+            闰月输入若无法确认，将返回待确认状态，不静默按普通月处理。
+          </div>
+        </div>
+
+        <!-- 人物卡片 -->
+        <div>
+          <div class="persons-head">
+            <h3>已存盘人物</h3>
+            <span class="count">4 位</span>
+          </div>
+          <div class="person-list">
+            <div class="p-card" onclick="mlsGoto('workbench')">
+              <div class="row1">
+                <div><div class="who">本人 · 乾造</div><div class="rel">1990-05-15 10:00 · 深圳</div></div>
+                <span class="badge self">自己</span>
+              </div>
+              <div class="pillars-mini">
+                <span class="mini-pill el-gold">庚午</span><span class="mini-pill el-fire">辛巳</span>
+                <span class="mini-pill el-wood">甲子</span><span class="mini-pill el-earth">己巳</span>
+              </div>
+              <div class="meta"><span>日主 甲木</span><span>大运 · 丁亥（第4步）</span></div>
+            </div>
+
+            <div class="p-card">
+              <div class="row1">
+                <div><div class="who">阿明</div><div class="rel">1988-11-02 06:20 · 成都</div></div>
+                <span class="badge friend">朋友</span>
+              </div>
+              <div class="pillars-mini">
+                <span class="mini-pill el-earth">戊辰</span><span class="mini-pill el-water">癸亥</span>
+                <span class="mini-pill el-gold">辛卯</span><span class="mini-pill el-fire">辛卯</span>
+              </div>
+              <div class="meta"><span>日主 辛金</span><span>大运 · 己未（第3步）</span></div>
+            </div>
+
+            <div class="p-card">
+              <div class="row1">
+                <div><div class="who">妈妈</div><div class="rel">农历 1963-07-初九 · 长沙</div></div>
+                <span class="badge family">家人</span>
+              </div>
+              <div class="pillars-mini">
+                <span class="mini-pill el-water">癸卯</span><span class="mini-pill el-earth">己未</span>
+                <span class="mini-pill el-fire">丙戌</span><span class="mini-pill el-gold">庚寅</span>
+              </div>
+              <div class="meta"><span>日主 丙火</span><span>大运 · 癸亥（第7步）</span></div>
+            </div>
+
+            <div class="p-card addnew" onclick="mlsGoto('home')">
+              <div style="font-size:22px;">＋</div>
+              <div style="font-size:12px;">新建一条档案</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ VIEW 2: 排盘工作台 ============ -->
+    <div class="mls-view" id="view-workbench">
+      <div class="wb-top">
+        <div>
+          <div class="wb-who">
+            <h1>本人 · 乾造</h1>
+            <span class="tag">yueyuan-bazi v1.8</span>
+          </div>
+          <div class="wb-tags">
+            <span class="tag">公历 1990-05-15 10:00</span>
+            <span class="tag">真太阳时校正 −22 分钟</span>
+            <span class="tag">口径 v1</span>
+          </div>
+        </div>
+        <div class="wb-actions">
+          <button class="btn ghost" onclick="mlsGoto('report')">查看轻规则报告 →</button>
+          <button class="btn ghost">录入已排四柱校验</button>
+        </div>
+      </div>
+
+      <div class="wb-grid">
+        <div>
+          <!-- 四柱盘 -->
+          <div class="pillars-panel panel">
+            <h3>四柱盘 <span class="n">天干 · 地支 · 藏干 · 十神 · 纳音 · 十二长生 · 五行五色标注</span></h3>
+            <table class="four-pillars">
+              <thead>
+                <tr><th style="text-align:left;"></th><th>年柱</th><th>月柱</th><th>日柱</th><th>时柱</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>天干</td>
+                  <td><span class="gz-wrap el-gold serif">庚</span></td>
+                  <td><span class="gz-wrap el-wood serif">辛</span></td>
+                  <td><span class="gz-wrap el-wood serif" style="font-weight:700;">甲</span></td>
+                  <td><span class="gz-wrap el-earth serif">己</span></td>
+                </tr>
+                <tr>
+                  <td>十神</td>
+                  <td>七杀</td><td>正官</td><td class="el-earth-t">日主</td><td>正财</td>
+                </tr>
+                <tr>
+                  <td>地支</td>
+                  <td><span class="gz-wrap el-fire serif">午</span></td>
+                  <td><span class="gz-wrap el-fire serif">巳</span></td>
+                  <td><span class="gz-wrap el-water serif">子</span></td>
+                  <td><span class="gz-wrap el-fire serif">巳</span></td>
+                </tr>
+                <tr>
+                  <td>藏干</td>
+                  <td class="shensha-cell">丁 己</td>
+                  <td class="shensha-cell">丙 戊 庚</td>
+                  <td class="shensha-cell">癸</td>
+                  <td class="shensha-cell">丙 戊 庚</td>
+                </tr>
+                <tr>
+                  <td>十二长生</td>
+                  <td>沐浴</td><td>病</td><td>沐浴</td><td>病</td>
+                </tr>
+                <tr>
+                  <td>纳音</td>
+                  <td colspan="1" style="font-size:11px;">路旁土</td>
+                  <td style="font-size:11px;">白蜡金</td>
+                  <td style="font-size:11px;">海中金</td>
+                  <td style="font-size:11px;">大林木</td>
+                </tr>
+                <tr>
+                  <td>神煞</td>
+                  <td class="shensha-cell"><span class="shensha-tag">将星</span></td>
+                  <td class="shensha-cell"><span class="shensha-tag">天乙贵人</span></td>
+                  <td class="shensha-cell"><span class="shensha-tag">桃花</span></td>
+                  <td class="shensha-cell"><span class="shensha-tag">驿马</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="rizhu-note">日主 <b>甲木</b> 生于巳月（孟夏），木性渐燥，四柱火旺土重，暂判 <b>身弱</b> 倾向 — 详见旁栏「旺衰倾向」。此为粗筛结论，非最终定论。</div>
+          </div>
+
+          <!-- 盘基信息 -->
+          <div class="basic-strip">
+            <div class="basic-item"><div class="label">起运岁数</div><div class="val">3 岁 8 个月</div><div class="sub">sect=2 精确口径</div></div>
+            <div class="basic-item"><div class="label">胎元</div><div class="val serif">壬申</div><div class="sub">月干支后一位起</div></div>
+            <div class="basic-item"><div class="label">命宫</div><div class="val serif">丙寅</div><div class="sub">按月支时支推算</div></div>
+            <div class="basic-item"><div class="label">空亡</div><div class="val serif">戌 亥</div><div class="sub">日柱甲子旬</div></div>
+          </div>
+
+          <!-- 时间标准化 -->
+          <div class="time-card panel">
+            <h3>原始输入 / 标准化时间 / 真太阳时偏移</h3>
+            <div class="time-rows">
+              <div class="kv"><span>原始输入（公历）</span><span>1990-05-15 10:00</span></div>
+              <div class="kv"><span>地方平太阳时</span><span>1990-05-15 09:36:24</span></div>
+              <div class="kv"><span>真太阳时</span><span>1990-05-15 09:38:00</span></div>
+              <div class="kv"><span>校正分钟数</span><span>−22 分钟</span></div>
+              <div class="kv"><span>时辰支</span><span class="serif">巳时</span></div>
+              <div class="kv"><span>是否跨日</span><span>否</span></div>
+              <div class="kv"><span>历法口径版本</span><span>v1</span></div>
+              <div class="kv"><span>出生地经纬度</span><span>114.1°E, 22.5°N</span></div>
+            </div>
+            <div class="time-foot">
+              <span class="tag">警告：无</span>
+              <span class="tag">经度来源：手工修正</span>
+            </div>
+          </div>
+
+          <!-- 大运流年 -->
+          <div class="dayun-panel panel">
+            <h3>大运流年时间轴</h3>
+            <div class="hint">横向 10 年一格，当前所处大运高亮。点击任意大运展开该步流年干支与命局作用。</div>
+            <div class="dayun-track">
+              <div class="dy-item"><div class="dy-age">3–12</div><div class="dy-gz el-fire-t">壬午</div><div class="dy-year">1993</div></div>
+              <div class="dy-item"><div class="dy-age">13–22</div><div class="dy-gz el-fire-t">癸未</div><div class="dy-year">2003</div></div>
+              <div class="dy-item"><div class="dy-age">23–32</div><div class="dy-gz el-earth-t">甲申</div><div class="dy-year">2013</div></div>
+              <div class="dy-item cur" onclick="this.querySelector('.dy-gz')"><div class="dy-age">33–42</div><div class="dy-gz">丁亥</div><div class="dy-year">2023 · 当前</div></div>
+              <div class="dy-item"><div class="dy-age">43–52</div><div class="dy-gz el-water-t">丙子</div><div class="dy-year">2033</div></div>
+              <div class="dy-item"><div class="dy-age">53–62</div><div class="dy-gz el-water-t">丁丑</div><div class="dy-year">2043</div></div>
+              <div class="dy-item"><div class="dy-age">63–72</div><div class="dy-gz el-gold-t">戊寅</div><div class="dy-year">2053</div></div>
+            </div>
+            <div class="dy-detail">
+              <b>丁亥（33–42 岁，2023–2032）</b> · 流年示例 2026 丙午：亥水与月支巳火天干地支两两相冲，命局火旺见水，刑冲合害关系复杂 — 属「需 AI 深读」范围，此处仅展示确定性作用标注，不给出结论性判断。
+            </div>
+          </div>
+        </div>
+
+        <!-- 侧栏 -->
+        <div>
+          <div class="side-panel panel">
+            <h3>五行分布</h3>
+            <div class="wx-bar-row"><span class="lb el-fire-t serif">火</span><div class="wx-bar-track"><div class="wx-bar-fill" style="width:38%;background:var(--fire);"></div></div><span class="pct">38%</span></div>
+            <div class="wx-bar-row"><span class="lb el-gold-t serif">金</span><div class="wx-bar-track"><div class="wx-bar-fill" style="width:24%;background:var(--gold);"></div></div><span class="pct">24%</span></div>
+            <div class="wx-bar-row"><span class="lb el-earth-t serif">土</span><div class="wx-bar-track"><div class="wx-bar-fill" style="width:20%;background:var(--earth);"></div></div><span class="pct">20%</span></div>
+            <div class="wx-bar-row"><span class="lb el-water-t serif">水</span><div class="wx-bar-track"><div class="wx-bar-fill" style="width:10%;background:var(--water);"></div></div><span class="pct">10%</span></div>
+            <div class="wx-bar-row"><span class="lb el-wood-t serif">木</span><div class="wx-bar-track"><div class="wx-bar-fill" style="width:8%;background:var(--wood);"></div></div><span class="pct">8%</span></div>
+          </div>
+
+          <div class="side-panel panel">
+            <h3>日主旺衰倾向</h3>
+            <div class="tendency-box">
+              <div class="lead">偏弱 · 中等程度</div>
+              <div class="desc">火土偏旺克泄日主，水木力量薄弱，倾向判断而非精确量化分值。最终成败判定需结合格局与病药，属专业层内容。</div>
+            </div>
+          </div>
+
+          <div class="side-panel panel">
+            <h3>喜忌速览</h3>
+            <div class="kw-list">
+              <span class="kw">● 喜用：水</span>
+              <span class="kw">● 喜用：木</span>
+              <span class="kw" style="background:var(--border-soft); color:var(--ink-light);">○ 忌神：火</span>
+              <span class="kw" style="background:var(--border-soft); color:var(--ink-light);">○ 忌神：土</span>
+            </div>
+            <div class="void-note">符号遵循跃渊设计系统：● 喜用神 / ○ 忌神，非正邪对立标注。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ VIEW 3: 轻规则报告 ============ -->
+    <div class="mls-view" id="view-report">
+      <div class="rp-eyebrow">
+        <span class="chip">八字 · 跃渊引擎 v1.8</span>
+        <span>乾造 · 1990-05-15 10:00（真太阳时校正）</span>
+        <span>历法口径 v1</span>
+      </div>
+      <div class="rp-head">
+        <h1 class="serif">轻规则报告</h1>
+        <p style="color:var(--ink-light); font-size:12.5px;">调候 120 格 · 旺衰粗筛 · 月令定格 · 五行喜忌生活参考 — 三件套规则秒出，不含 AI 深读</p>
+      </div>
+
+      <div class="verdict-card">
+        <div class="left">
+          <div class="kicker">核心总评 · 规则层</div>
+          <h2 class="serif">甲木生于巳月，火旺土重，日主偏弱，喜水木、忌火土，调候用神取「壬水」为先。</h2>
+          <div class="sub">此为规则引擎结论，格局成败、病药与应期判断需 AI 深读，见下方专业层标注。</div>
+        </div>
+        <div class="confidence">
+          <div class="lv">规则确定性</div>
+          <div class="lb">高 · S1 证据</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><h3>喜用神翻译 · 小白层</h3><div class="line"></div></div>
+        <div class="xiyong-grid">
+          <div class="xy-card"><div class="xy-mark yes">●</div><div class="xy-el el-water-t">水</div><div class="xy-word">喜用</div></div>
+          <div class="xy-card"><div class="xy-mark yes">●</div><div class="xy-el el-wood-t">木</div><div class="xy-word">喜用</div></div>
+          <div class="xy-card"><div class="xy-mark no">○</div><div class="xy-el el-gold-t">金</div><div class="xy-word">中性偏忌</div></div>
+          <div class="xy-card"><div class="xy-mark no">○</div><div class="xy-el el-earth-t">土</div><div class="xy-word">忌神</div></div>
+          <div class="xy-card"><div class="xy-mark no">○</div><div class="xy-el el-fire-t">火</div><div class="xy-word">忌神</div></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title"><h3>生活参考 · 领域标注</h3><div class="line"></div></div>
+        <div class="domain-grid">
+          <div class="domain-card">
+            <div class="name">五行 · 颜色方位</div>
+            <div class="txt">水木属喜用，日常可优先蓝黑、青绿色系；居所朝向北、东为宜参考，非绝对判定。</div>
+          </div>
+          <div class="domain-card">
+            <div class="name">格局成败</div>
+            <div class="txt">是否成格、有无破格需综合月令、透干与刑冲情况判断。</div>
+            <span class="need-ai">需 AI 深读</span>
+          </div>
+          <div class="domain-card">
+            <div class="name">病药用神六维</div>
+            <div class="txt">病、药、六维一致性判断涉及多规则交叉推理，规则层不承诺离线结论。</div>
+            <span class="need-ai">需 AI 深读</span>
+          </div>
+          <div class="domain-card">
+            <div class="name">应期信号链</div>
+            <div class="txt">具体年份的吉凶应期需结合大运流年逐层分析，规则层仅提供确定性作用标注。</div>
+            <span class="need-ai">需 AI 深读</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="pro-toggle" id="proToggle">
+          <div class="l">📖 专业层 · 调候 / 旺衰 / 定格三件套明细（小白可跳过）</div>
+          <div class="arrow">▸</div>
+        </div>
+        <div class="pro-body" id="proBody">
+          <div class="pro-block">
+            <h4>调候 120 格</h4>
+            <div class="txt">甲木生于巳月，木性渐向燥烈过渡，古法调候取「先壬后庚」——先以壬水润局制火，次以庚金劈甲引丁，形成木火通明而不燥的格局。本命局壬水未透干，仅藏于命宫之外，调候力量不足，故列为「候补需强化」提示，而非直接判定用神已成。</div>
+            <div class="src">来源：mingli_rules.py · 调候表 §巳月甲木 · 引擎版本 v1.8</div>
+          </div>
+          <div class="pro-block">
+            <h4>旺衰四项粗筛</h4>
+            <div class="txt">得令：不得令（巳月泄气）；得地：地支午、巳、巳均不通根，日支子水生扶有限；得势：天干庚辛克泄，己土耗身；得助：无比劫透干。四项综合，判为身弱倾向，程度中等，非精确量化分值。</div>
+            <div class="src">来源：mingli_rules.py · 旺衰四项规则 · 引擎版本 v1.8</div>
+          </div>
+          <div class="pro-block">
+            <h4>月令定格</h4>
+            <div class="txt">月支巳中藏丙、戊、庚，本气丙火不透干，暂以「杂气」参考格局，倾向偏向财官格候选，最终定格需结合是否透干、有无破格等专业判断，属 AI 深读范围。</div>
+            <div class="src">来源：mingli_rules.py · 格局定格规则 · 引擎版本 v1.8</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="evidence-strip">
+        <span class="ev-tag">规则引擎：yueyuan-bazi v1.8</span>
+        <span class="ev-tag">历法口径：v1</span>
+        <span class="ev-tag">证据等级：S1（确定性规则）</span>
+        <span class="ev-tag">不确定提示：格局/病药/应期未纳入</span>
+      </div>
+
+      <div class="disclaimer">
+        <b>说明</b>：本报告由规则引擎生成，仅覆盖调候、旺衰、定格三件套的确定性判断，不构成医学、投资或法律建议，也不作宿命定级或婚恋绝对判断。如需格局成败、病药、应期等深度解读，请使用 AI 深读功能（P1）。所有结论请结合个人实际情况自行判断参考。
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var root = document.getElementById('mls-root');
+  var tabs = root.querySelectorAll('.mls-tab');
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ mlsGoto(t.getAttribute('data-view')); });
+  });
+  window.mlsGoto = function(view){
+    root.querySelectorAll('.mls-tab').forEach(function(t){
+      t.classList.toggle('active', t.getAttribute('data-view')===view);
+    });
+    root.querySelectorAll('.mls-view').forEach(function(v){
+      v.classList.toggle('active', v.id === 'view-'+view);
+    });
+    window.scrollTo({top:0, behavior:'instant'});
+  };
+
+  // segmented controls toggle (visual only)
+  root.querySelectorAll('.seg').forEach(function(seg){
+    seg.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click', function(){
+        seg.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+      });
+    });
+  });
+
+  // dayun item selection
+  root.querySelectorAll('.dy-item').forEach(function(item){
+    item.addEventListener('click', function(){
+      root.querySelectorAll('.dy-item').forEach(function(i){ i.classList.remove('cur'); });
+      item.classList.add('cur');
+    });
+  });
+
+  // professional layer toggle
+  var proToggle = document.getElementById('proToggle');
+  var proBody = document.getElementById('proBody');
+  proToggle.addEventListener('click', function(){
+    proToggle.classList.toggle('open');
+    proBody.classList.toggle('open');
+    proToggle.querySelector('.arrow').textContent = proBody.classList.contains('open') ? '▾' : '▸';
+  });
+})();
+</script>

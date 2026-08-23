@@ -1,0 +1,29 @@
+[
+  {
+    "date": "2026-08-21",
+    "macrostructure": "App-Shell(light)",
+    "theme": "custom(观澜·Modern Light v3)",
+    "theme_axes": "light-paper / sans-display / cool-indigo",
+    "enrichment": "none",
+    "motion": "gsap: soft reveal / pillar-stagger / meter-grow / scroll-ritual",
+    "brief": "用户否决暗色：重做为白底卡片+靛蓝主色+柔和阴影的大厂级浅色 UI"
+  },
+  {
+    "date": "2026-08-21",
+    "macrostructure": "Ritual-Scroll(app)",
+    "theme": "custom(观澜·墨金古卷)",
+    "theme_axes": "dark-paper / classical-serif-display / warm-gold",
+    "enrichment": "none (typography + paper texture)",
+    "motion": "gsap: load-reveal(blur) / pillar-stagger(blur) / meter-grow / scroll-ritual / dayun-glow",
+    "brief": "全站视觉重做：露馅文字清除、品牌定名观澜、暗色墨金古卷、排盘仪式感滚动"
+  },
+  {
+    "date": "2026-08-21",
+    "macrostructure": "Workbench(app)",
+    "theme": "locked-DNA(跃渊: 米白#faf9f5+墨绿#1e3a34+五行五色)",
+    "theme_axes": "light-paper / classical-serif-display / chromatic-green",
+    "enrichment": "none (typography only)",
+    "motion": "gsap: load-reveal / pillar-stagger / meter-grow",
+    "brief": "命理工作台 P0 · 八字排盘+规则报告 · 编辑器报告风"
+  }
+]

@@ -1,0 +1,140 @@
+/* 观澜 · 设计 token v5 —— 跃渊报告风
+ * 唯一依据：《视觉设计规范.md》v0.1 + 命理系统_P0_demo.html
+ * 概念：米白底 + 墨绿主色 + 五行五色；书卷气但不做旧，克制但不冷淡。亮色唯一方案。
+ * 旧变量名（--color-* / --wx-* / --space-* …）全部保留并重映射，
+ * 未重做的页面自动继承新观感；新代码优先使用 demo 原生命名（--brand / --gold …）。
+ */
+
+:root {
+  /* ── demo 原生 token（视觉设计规范 §2.1） ──────── */
+  --brand: #1e3a34;        /* 墨绿：标题强调 / 核心结论卡 / 按钮 */
+  --brand-light: #e8f0ee;  /* 墨绿浅底：提示块 / 表头 / active tab */
+  --brand-dark: #142722;   /* 深墨绿：hover 态、verdict 卡背景 */
+
+  --bg: #faf9f5;           /* 页面底 · 米白 */
+  --panel: #ffffff;        /* 卡片底 */
+  --ink: #2a2a28;          /* 正文 */
+  --ink-light: #6b6b66;    /* 次要文字 / 标注 / 时间戳 */
+  --border: #e6e4dc;       /* 分隔线 / 卡片描边 */
+  --border-soft: #efeee7;  /* 表格行分隔、次级分隔 */
+
+  /* 五行五色（主色：文字与强调；仅用于天干地支/藏干/纳音/五行图/喜忌标签） */
+  --gold: #b8891e;         /* 金 */
+  --wood: #3e7a4f;         /* 木 */
+  --water: #2f6d9e;        /* 水 */
+  --fire: #c0392b;         /* 火 · 唯一暖色，「需 AI 深读」标签复用此组 */
+  --earth: #9a6a3a;        /* 土 */
+
+  /* 五行五色（浅底：色块背景） */
+  --gold-bg: #faf3e2;
+  --wood-bg: #e9f2ec;
+  --water-bg: #e8f1f7;
+  --fire-bg: #fbeae8;
+  --earth-bg: #f3ece2;
+
+  /* 反白字（墨绿实底上用，比纯白柔和） */
+  --on-brand: #f4f1e8;
+
+  /* ── 兼容层：v4 变量名 → demo 值 ────────────────── */
+  --color-bg: var(--bg);
+  --color-surface: var(--panel);
+  --color-surface-2: #fdfcf9;          /* demo 输入框底 */
+  --color-surface-3: var(--border-soft);
+
+  --color-primary: var(--brand);
+  --color-primary-hover: var(--brand-dark);
+  --color-primary-active: #2a4a42;
+  --color-primary-tint: rgba(30, 58, 52, 0.06);
+  --color-primary-tint-2: rgba(30, 58, 52, 0.12);
+
+  --color-ink: var(--ink);
+  --color-ink-2: #55554f;
+  --color-ink-3: var(--ink-light);
+
+  --color-border: var(--border);
+  --color-border-strong: #d7d4c8;
+
+  --surface-container: #f1f0ea;
+  --surface-container-high: var(--border);
+  --surface-container-highest: #dcd9cd;
+  --surface-dim: #e6e4dc;
+  --primary-fixed: var(--brand-light);  /* 选中态底 */
+  --primary-fixed-dim: #d5e2de;
+  --on-primary-fixed: var(--brand);
+
+  --color-danger: var(--fire);
+  --color-danger-tint: var(--fire-bg);
+  --color-focus: var(--brand);
+  --color-success: var(--wood);
+
+  /* 五行（v4 命名兼容） */
+  --wx-metal: var(--gold);
+  --wx-wood: var(--wood);
+  --wx-water: var(--water);
+  --wx-fire: var(--fire);
+  --wx-earth: var(--earth);
+  --wx-metal-bg: var(--gold-bg);
+  --wx-wood-bg: var(--wood-bg);
+  --wx-water-bg: var(--water-bg);
+  --wx-fire-bg: var(--fire-bg);
+  --wx-earth-bg: var(--earth-bg);
+
+  /* tailwind.config 兼容别名 */
+  --color-panel: var(--panel);
+  --color-brand: var(--brand);
+  --color-brand-light: var(--brand-light);
+  --color-ink-light: var(--ink-light);
+
+  /* ── 阴影：跃渊风不用投影，靠 1px 描边界定结构 ── */
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+
+  /* ── 字体（demo：Noto Serif SC 展示 / Noto Sans SC 正文） ── */
+  --font-display: var(--font-noto-serif), "Songti SC", "SimSun", serif;
+  --font-body: var(--font-noto-sans), "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* ── 字号阶梯（16px 根 · 2026-08-22 全站 +1px：用户反馈整体偏小） ──
+   * H1 24–26 / H2 22 / H3 14–15 / 干支 22 / 正文 14 / 辅助 12–13 */
+  --text-xs: 0.8125rem;        /* 13 */
+  --text-sm: 0.875rem;         /* 14 · 正文 */
+  --text-base: 0.9375rem;      /* 15 */
+  --text-lg: 1.375rem;         /* 22 · H2 */
+  --text-xl: 1.5rem;           /* 24 · H1 */
+  --text-2xl: 1.625rem;        /* 26 · H1 大 */
+  --text-display-s: 1.5rem;
+  --text-display: 1.625rem;
+  --text-hero: 2rem;
+  --text-pillar: 1.375rem;     /* 22 · 四柱干支大字（衬线） */
+
+  /* ── 间距（4pt） ─────────────────────────────── */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 96px;
+
+  /* ── 缓动 / 时长 ──────────────────────────────── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --dur-micro: 120ms;
+  --dur-short: 200ms;
+  --dur-long: 360ms;
+
+  /* ── 圆角（demo：大卡 10 / 按钮 7 / 输入 6 / 标签 20 胶囊） ── */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-full: 999px;
+
+  --rule: 1px solid var(--border);
+}

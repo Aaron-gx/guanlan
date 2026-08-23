@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+.next/
+out/
+__pycache__/
+*.pyc
+*.log
+
+# 本地工具状态
+.workbuddy/
+
+# 敏感与个人数据（部署时单独传输，不入库）
+mingli/cookies.txt
+mingli/data/.env
+mingli/data/*.db
+mingli/data/*.db-journal
+
+# 系统杂项
+.DS_Store
+Thumbs.db
