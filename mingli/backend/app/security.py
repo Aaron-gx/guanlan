@@ -102,14 +102,15 @@ async def require_user(request: Request) -> str:
 
 
 async def require_same_origin(request: Request) -> None:
-    """写接口的 CSRF 防线：Origin 必须同源或在白名单。"""
+    """写接口的 CSRF 防线：Origin 必须同源或在白名单。
+    反代部署时真实来源看 X-Forwarded-Host（前提：后端不对公网发布）。"""
     if request.method in ("GET", "HEAD", "OPTIONS"):
         return
     origin = request.headers.get("origin")
     if not origin:  # 同源 fetch 某些场景不带 Origin，但有 Referer 兜底
         referer = request.headers.get("referer", "")
         origin = referer.rsplit("/", 3)[0] if referer.startswith("http") else None
-    host = request.headers.get("host", "")
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host", "")
     allowed = {f"http://{host}", f"https://{host}", *config.CORS_ORIGINS}
     if origin and origin not in allowed:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "跨站请求被拒绝")

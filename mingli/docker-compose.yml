@@ -9,8 +9,7 @@ services:
     volumes:
       - mingli-data:/data
       - mingli-backup:/backup
-    ports:
-      - "8000:8000"
+    # 后端不对公网发布：仅 compose 内网（frontend 经 http://backend:8000 代理访问）
     restart: unless-stopped
 
   frontend:

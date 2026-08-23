@@ -67,10 +67,6 @@ export default function LoginPage() {
         <button className="btn w-full" type="submit" disabled={loading} data-state={loading ? "loading" : undefined}>
           {loading ? "验证中…" : "进入观澜"}
         </button>
-
-        <p className="mt-[var(--space-lg)] mb-0 text-[var(--text-xs)] text-[var(--color-ink-2)] leading-relaxed">
-          初始账号 <code>master</code> / <code>admin</code>，上线前请修改。所有数据只存本地。
-        </p>
       </form>
     </div>
   );
