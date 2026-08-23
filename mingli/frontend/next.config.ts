@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // standalone：产出最小运行时（.next/standalone），适配小内存服务器部署
+  output: "standalone",
   experimental: {
     // AI 深读/合婚经云端模型实测 90–250s，慢时更久；rewrites 代理默认约 30s 超时会直接返回 500
     proxyTimeout: 600_000,

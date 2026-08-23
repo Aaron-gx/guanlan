@@ -7,9 +7,12 @@ RUN npm install --no-audit --no-fund
 COPY . .
 RUN npm run build
 
+# standalone 运行时：只带 server.js + 必要 node_modules + 静态资源，适配小内存服务器
 FROM node:22-alpine
 WORKDIR /app
-ENV NODE_ENV=production
-COPY --from=builder /app ./
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
 EXPOSE 3000
-CMD ["npx", "next", "start", "-p", "3000"]
+CMD ["node", "server.js"]
