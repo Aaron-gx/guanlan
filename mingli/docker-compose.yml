@@ -20,7 +20,8 @@ services:
         - BACKEND_URL=http://backend:8000
     image: mingli/frontend:latest
     mem_limit: 512m
-    # 不直接对公网：唯一入口是 gateway 的 443 (HTTPS)
+    ports:
+      - "3000:3000" # 日常 HTTP 入口（免证书确认）；443 网关备用
     depends_on:
       - backend
     restart: unless-stopped
