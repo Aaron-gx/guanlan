@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { useLoadReveal } from "@/lib/gsap";
+import { useLocale } from "@/lib/i18n";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { t } = useLocale();
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -34,7 +36,7 @@ export default function LoginPage() {
 
       <form onSubmit={onSubmit} className="panel p-[var(--space-xl)] text-left" data-reveal>
         <label className="block mb-[var(--space-lg)]">
-          <span className="block text-[var(--text-sm)] mb-[var(--space-xs)]">用户名</span>
+          <span className="block text-[var(--text-sm)] mb-[var(--space-xs)]">{t("login.user")}</span>
           <input
             className="field"
             data-state={error ? "error" : undefined}
@@ -46,7 +48,7 @@ export default function LoginPage() {
         </label>
 
         <label className="block mb-[var(--space-xl)]">
-          <span className="block text-[var(--text-sm)] mb-[var(--space-xs)]">密码</span>
+          <span className="block text-[var(--text-sm)] mb-[var(--space-xs)]">{t("login.pass")}</span>
           <input
             className="field"
             type="password"
@@ -65,7 +67,7 @@ export default function LoginPage() {
         )}
 
         <button className="btn w-full" type="submit" disabled={loading} data-state={loading ? "loading" : undefined}>
-          {loading ? "验证中…" : "进入观澜"}
+          {loading ? "验证中…" : t("login.submit")}
         </button>
       </form>
     </div>

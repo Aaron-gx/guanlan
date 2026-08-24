@@ -3,9 +3,13 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useLoadReveal } from "@/lib/gsap";
+import UserAdmin from "@/components/UserAdmin";
 
 interface AiConfig {
   base_url: string; model: string; has_key: boolean; api_key_hint: string;
+}
+interface Me {
+  username: string; role: string;
 }
 
 export default function SettingsPage() {
@@ -17,6 +21,7 @@ export default function SettingsPage() {
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
+  const [me, setMe] = useState<Me | null>(null);
 
   useEffect(() => {
     api.get<AiConfig>("/api/ai/config").then((c) => {
@@ -24,6 +29,7 @@ export default function SettingsPage() {
       setBaseUrl(c.base_url);
       setModel(c.model);
     });
+    api.get<Me>("/api/auth/me").then(setMe).catch(() => setMe(null));
   }, []);
 
   async function save(e: FormEvent) {
@@ -121,6 +127,8 @@ export default function SettingsPage() {
               边界声明：规则报告仅供传统命理文化研究与自我观察参考，不构成医疗、法律、投资建议；不做宿命断语。
             </p>
           </section>
+
+          {me?.role === "admin" && <UserAdmin meName={me.username} />}
         </div>
       </main>
     </div>

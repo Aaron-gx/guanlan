@@ -46,6 +46,7 @@ def ensure_admin(session: Session | None = None) -> None:
                 User(
                     username=config.INIT_ADMIN_USER,
                     password_hash=hash_password(config.INIT_ADMIN_PASSWORD),
+                    role="admin",
                 )
             )
             s.commit()
@@ -95,12 +96,29 @@ def clear_session_cookie(response: Response) -> None:
 
 
 async def require_user(request: Request) -> str:
-    """业务接口统一鉴权依赖。"""
+    """业务接口统一鉴权依赖（令牌签名 + 用户仍然存在）。"""
     token = request.cookies.get(SESSION_COOKIE)
     username = verify_session_token(token) if token else None
     if username is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "未登录或会话已过期")
+    from .db import engine
+
+    with Session(engine) as s:
+        if s.exec(select(User).where(User.username == username)).first() is None:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "用户不存在或已被删除")
     return username
+
+
+async def require_admin(request: Request) -> User:
+    """管理接口依赖：会话有效且角色为 admin。返回完整 User 行。"""
+    username = await require_user(request)
+    from .db import engine
+
+    with Session(engine) as s:
+        user = s.exec(select(User).where(User.username == username)).first()
+    if user is None or user.role != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "需要管理员权限")
+    return user
 
 
 async def require_same_origin(request: Request) -> None:

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { api, CityProvince, Person } from "@/lib/api";
 import { useLoadReveal } from "@/lib/gsap";
 import { formatBirth } from "@/lib/format";
@@ -23,6 +24,7 @@ function relBadge(rel: string) {
 export default function HomePage() {
   const revealRef = useLoadReveal<HTMLDivElement>();
   const formRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
   const [persons, setPersons] = useState<PersonCard[] | null>(null);
   const [provinces, setProvinces] = useState<CityProvince[]>([]);
   const [preselectId, setPreselectId] = useState<number | null>(null);
@@ -174,13 +176,25 @@ export default function HomePage() {
                         >
                           再排一盘
                         </span>
-                        <Link
-                          href={`/profile?person=${p.id}`}
-                          className="text-[var(--ink-light)] no-underline shrink-0"
-                          onClick={(e) => e.stopPropagation()}
+                        {/* 嵌套交互位：整卡已是 <a>，内层用 span[role=button] 导航（HTML 不允许 a 套 a） */}
+                        <span
+                          role="button"
+                          tabIndex={0}
+                          className="text-[var(--ink-light)] cursor-pointer shrink-0"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            router.push(`/profile?person=${p.id}`);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.stopPropagation();
+                              router.push(`/profile?person=${p.id}`);
+                            }
+                          }}
                         >
                           档案
-                        </Link>
+                        </span>
                       </div>
                     </div>
                   </>

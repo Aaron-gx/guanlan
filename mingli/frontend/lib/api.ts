@@ -156,3 +156,227 @@ export interface CityProvince {
   name: string;
   cities: { name: string; longitude: number }[];
 }
+
+// ── 人生K线（与后端 kline 服务契约对齐） ─────────────────────
+
+export interface KLinePoint {
+  age: number;
+  year: number;
+  ganZhi: string;
+  daYun: string;
+  open: number;
+  close: number;
+  high: number;
+  low: number;
+  score: number;
+  reason: string;
+  source: "local" | "ai";
+  ma5?: number | null;
+  ma10?: number | null;
+  /** 月度点专有 */
+  month?: number;
+  label?: string;
+}
+
+export interface KLineYearBrief {
+  age: number;
+  year: number;
+  ganZhi: string;
+  score: number;
+  reason: string;
+}
+
+export interface KLineYearly {
+  points: KLinePoint[];
+  best_years: KLineYearBrief[];
+  worst_years: KLineYearBrief[];
+  summary: {
+    avg_score: number;
+    theme: string;
+    lucky_years_count: number;
+    tough_years_count: number;
+  };
+  dayun_periods: { name: string; 起: number; 止: number; avg_score: number }[];
+  policy_version: string;
+  note: string;
+}
+
+export interface KLineMonthly {
+  points: (KLinePoint & { theme?: string })[];
+  best_months: { label: string; ganZhi: string; score: number; reason: string }[];
+  worst_months: { label: string; ganZhi: string; score: number; reason: string }[];
+  current_month?: {
+    label: string;
+    theme: string;
+    key_dates: { date: string; day: number; ganZhi: string; score: number; event: string }[];
+  };
+  policy_version: string;
+  note: string;
+}
+
+export interface DailyFortuneScore {
+  day_ganzhi: string;
+  overall_score: number;
+  aspects: { career: number; wealth: number; relationship: number; health: number };
+  basis: string;
+  lucky_numbers?: number[];
+  lucky_colors?: string[];
+  auspicious_hours?: string[];
+  advice?: string[];
+  warnings?: string[];
+  policy_version: string;
+  note: string;
+}
+
+/** AI 深批结果（SSE complete 事件或 GET 里的 ai_reading.content）。 */
+export interface KLineAiResult {
+  from_cache: boolean;
+  mode: "ai" | "fallback";
+  reading_id: number | null;
+  imported?: boolean;
+  agents?: Record<string, boolean>;
+  summary?: string;
+  points: KLinePoint[];
+  key_years?: { year: number; age: number; type: string; reason: string }[];
+  advice?: string[];
+  crypto_deep?: Record<string, unknown> | null;
+  policy_version: string;
+  prompt_version?: number;
+  warnings: string[];
+  best_years?: KLineYearBrief[];
+  worst_years?: KLineYearBrief[];
+  avg_score?: number;
+  dayun_periods?: KLineYearly["dayun_periods"];
+}
+
+export interface KLineResponse {
+  chart_id: number;
+  person: { id: number; name: string; gender: string | null } | null;
+  engine_name: string;
+  engine_version: string;
+  four_pillars: Record<"年" | "月" | "日" | "时", string>;
+  dayun: DayunItem[];
+  yearly: KLineYearly;
+  monthly: KLineMonthly;
+  daily_score: DailyFortuneScore;
+  crypto_local: CryptoFortuneLocal;
+  ai_reading: { id: number; content: KLineAiResult; computed_at: string } | null;
+}
+
+export interface DailyKlinePoint extends KLinePoint {
+  date: string;
+  quality: "大吉" | "吉" | "平" | "小凶" | "大凶";
+}
+
+export interface DailyKlineResponse {
+  points: DailyKlinePoint[];
+  best_days: { date: string; label: string; ganZhi: string; score: number; reason: string }[];
+  worst_days: { date: string; label: string; ganZhi: string; score: number; reason: string }[];
+  avg_score: number;
+  policy_version: string;
+  note: string;
+}
+
+export interface YearlyReport {
+  year: number;
+  months: { month: number; ganZhi: string; score: number }[];
+  favorable_months: number[];
+  challenging_months: number[];
+  opportunities: { year: number; sector: string; potential: string; basis: string }[];
+  crisis_times: { start_year: number; end_year: number; severity: string; description: string; mitigation: string }[];
+  zodiac_compatibility: { year_zodiac: string; favorable: string[]; challenging: string[]; neutral_note: string };
+  policy_version: string;
+  note: string;
+}
+
+export interface CryptoFortuneLocal {
+  wealth_element: string;
+  wealth_strength: string;
+  wealth_ratio: number;
+  trade_style: string;
+  style_tip: string;
+  rich_years: { year: number; score: number; basis: string }[];
+  risk_years: { year: number; score: number; basis: string }[];
+  policy_version: string;
+  note: string;
+  disclaimer: string;
+}
+
+export interface KlinePromptResponse {
+  chart_id: number;
+  prompt_version: number;
+  text: string;
+  expected_fields: string[];
+  note: string;
+}
+
+export interface CelebrityAnalysis {
+  summary?: string;
+  summaryScore?: number;
+  personality?: string;
+  personalityScore?: number;
+  career?: string;
+  careerScore?: number;
+  wealth?: string;
+  wealthScore?: number;
+  marriage?: string;
+  marriageScore?: number;
+  health?: string;
+  healthScore?: number;
+  keyFindings?: string[];
+  disclaimer?: string;
+}
+
+// ── 名人案例库 ─────────────────────────────────────
+
+export interface CelebrityCaseItem {
+  id: number;
+  slug: string;
+  name: string;
+  name_en: string;
+  category: string;
+  gender: string;
+  birth_date: string;
+  birth_place: string;
+  four_pillars: Record<string, string>;
+  day_master: string;
+  day_master_element: string;
+  avg_score: number | null;
+  description: string;
+  tags: string[];
+  /** 详情专有 */
+  chart_digest?: {
+    日主?: string;
+    日主五行?: string;
+    十神?: Record<string, string>;
+    大运?: DayunItem[];
+    engine_name?: string;
+    engine_version?: string;
+  };
+  kline_summary?: {
+    best_years: KLineYearBrief[];
+    worst_years: KLineYearBrief[];
+    avg_score: number;
+    theme: string;
+    policy_version: string;
+  };
+  similarity?: {
+    match_points: number;
+    max_points: number;
+    percentage: number;
+    details: { pillar: string; mine: string; theirs: string; points: number; max: number; note: string }[];
+    interpretation: string;
+  };
+}
+
+export interface CasesResponse {
+  total: number;
+  categories: string[];
+  cases: CelebrityCaseItem[];
+}
+
+export interface SimilarCasesResponse {
+  chart_id: number;
+  my_pillars: Record<string, string>;
+  matches: CelebrityCaseItem[];
+}

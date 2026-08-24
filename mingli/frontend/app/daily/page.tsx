@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, Person } from "@/lib/api";
 import { useLoadReveal } from "@/lib/gsap";
 import { ganWx, zhiWx, WX_COLOR } from "@/components/wuxing";
+import { useLocale } from "@/lib/i18n";
 
 interface AlmanacTime { zhi: string; tian_shen: string; type: string; luck: "吉" | "凶" }
 interface Almanac {
@@ -18,6 +19,13 @@ interface DailyOverview {
   dayun_now: { 干支: string; 起: number; 止: number } | null;
   dayun_note: string; day_note: string; note: string;
   person: { id: number; name: string } | null;
+  fortune_score?: {
+    day_ganzhi: string; overall_score: number;
+    aspects: { career: number; wealth: number; relationship: number; health: number };
+    basis: string; policy_version: string; note: string;
+    lucky_numbers?: number[]; lucky_colors?: string[];
+    auspicious_hours?: string[]; advice?: string[];
+  } | null;
 }
 interface WuyunLiuqi {
   ganzhi: string; 中运: string; 司天: string; 在泉: string; 体质倾向: string; 建议: string; disclaimer: string;
@@ -42,6 +50,7 @@ export default function DailyPage() {
   const [zw, setZw] = useState<Ziwoo | null>(null);
   const [err, setErr] = useState("");
   const [selTime, setSelTime] = useState<number | null>(null); // 时间轴选中时辰（默认当前）
+  const { t } = useLocale();
 
   useEffect(() => {
     api.get<Person[]>("/api/person").then((list) => {
@@ -79,7 +88,7 @@ export default function DailyPage() {
       <main className="w-full max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
         {/* 头行：标题 + 人物切换 */}
         <div className="flex flex-wrap items-center justify-between gap-[var(--space-sm)]" data-reveal>
-          <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--color-primary)] m-0">今日速览</h1>
+          <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--color-primary)] m-0">{t("daily.title")}</h1>
           {persons.length > 1 && (
             <div className="flex flex-wrap gap-[var(--space-2xs)]">
               {persons.map((p) => (
@@ -240,6 +249,47 @@ export default function DailyPage() {
                     daily.day_note && (
                       <p className="m-0 text-[var(--text-sm)] text-[var(--color-ink-2)]">{daily.day_note}</p>
                     )
+                  )}
+                  {daily.fortune_score && (
+                    <div className="mt-[var(--space-xs)]">
+                      <div className="flex items-center gap-[8px]">
+                        <span
+                          className="inline-flex items-center justify-center rounded-full shrink-0"
+                          style={{ width: 40, height: 40, border: "2px solid var(--brand)", background: "var(--brand-light)" }}
+                          aria-label={`今日评分 ${daily.fortune_score.overall_score}`}
+                        >
+                          <span className="data-mono text-[0.9375rem] font-bold" style={{ color: "var(--brand)" }}>
+                            {daily.fortune_score.overall_score}
+                          </span>
+                        </span>
+                        <div className="text-[0.75rem] leading-[1.6] min-w-0">
+                          <div className="text-[var(--color-ink-2)]">{daily.fortune_score.basis}</div>
+                          <div className="text-[var(--color-ink-3)]">
+                            {(["career", "wealth", "relationship", "health"] as const).map((k, i, arr) => (
+                              <span key={k}>
+                                {({ career: "事业", wealth: "财富", relationship: "感情", health: "身心" } as const)[k]}{" "}
+                                <span className="data-mono">{daily.fortune_score!.aspects[k]}</span>
+                                {i < arr.length - 1 ? " · " : ""}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                      {(daily.fortune_score.lucky_numbers?.length || daily.fortune_score.auspicious_hours?.length) && (
+                        <div className="mt-[var(--space-2xs)] pt-[var(--space-2xs)] border-t border-[var(--color-border-soft)] text-[0.75rem] leading-[1.8]">
+                          <div>
+                            <span className="text-[var(--color-ink-3)]">幸运数：</span>
+                            <span className="data-mono">{daily.fortune_score.lucky_numbers?.join(" · ")}</span>
+                            <span className="text-[var(--color-ink-3)]"> · 幸运色：</span>
+                            {daily.fortune_score.lucky_colors?.join(" / ")}
+                          </div>
+                          <div>
+                            <span className="text-[var(--color-ink-3)]">吉时：</span>
+                            {daily.fortune_score.auspicious_hours?.join("、")}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               </section>

@@ -27,7 +27,39 @@ def init_db() -> None:
     from .security import ensure_admin
 
     SQLModel.metadata.create_all(engine)
+    _migrate_user_role()
     ensure_admin()
+    _seed_cases()
+
+
+def _migrate_user_role() -> None:
+    """user.role 列的轻量迁移（SQLite ADD COLUMN，幂等）。
+
+    create_all 只建新表不加列；存量库在此补列，并把既有
+    master 提升为 admin（若还没有任何管理员）。
+    """
+    from sqlalchemy import text
+
+    with Session(engine) as session:
+        cols = [r[1] for r in session.execute(text('PRAGMA table_info("user")'))]
+        if "role" not in cols:
+            session.execute(text('ALTER TABLE "user" ADD COLUMN role VARCHAR DEFAULT \'user\''))
+            session.commit()
+        admins = session.execute(text('SELECT COUNT(*) FROM "user" WHERE role = \'admin\'')).scalar()
+        if not admins:
+            session.execute(text('UPDATE "user" SET role = \'admin\' WHERE username = \'master\''))
+            session.commit()
+
+
+def _seed_cases() -> None:
+    """名人案例库种子（幂等；表为空或增量时灌入）。"""
+    from .services.cases_seed import seed_celebrities
+
+    with Session(engine) as session:
+        try:
+            seed_celebrities(session)
+        except Exception:  # noqa: BLE001 — 种子失败不阻断启动
+            session.rollback()
 
 
 def get_session() -> Iterator[Session]:

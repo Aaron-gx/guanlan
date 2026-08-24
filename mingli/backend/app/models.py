@@ -20,6 +20,7 @@ class User(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     username: str = Field(index=True, unique=True)
     password_hash: str
+    role: str = Field(default="user")  # admin / user
     created_at: datetime = Field(default_factory=utcnow)
 
 
@@ -150,4 +151,30 @@ class GeoArea(SQLModel, table=True):
     name: str = ""
     boundary: dict = Field(sa_column=Column(JSON))  # GeoJSON Polygon
     analysis: dict = Field(default_factory=dict, sa_column=Column(JSON))
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+# ── 人生K线：名人案例库 ──────────────────────────────────────
+
+class CelebrityCase(SQLModel, table=True):
+    """名人命盘案例（种子数据，排盘由本引擎计算后存档）。"""
+
+    id: int | None = Field(default=None, primary_key=True)
+    slug: str = Field(index=True, unique=True)  # 原始数据 id
+    name: str = Field(index=True)
+    name_en: str = ""
+    category: str = ""           # 体育/演艺/商业/科技/文学…
+    birth_date: str = ""         # ISO 日期
+    birth_place: str = ""
+    longitude: float | None = Field(default=None)
+    latitude: float | None = Field(default=None)
+    gender: str = "male"
+    accuracy: str = "full"       # full / day-only（时辰未知）
+    four_pillars: dict = Field(default_factory=dict, sa_column=Column(JSON))   # 年/月/日/时
+    chart_digest: dict = Field(default_factory=dict, sa_column=Column(JSON))   # 日主/十神/大运摘要
+    kline_summary: dict = Field(default_factory=dict, sa_column=Column(JSON))  # 最佳/最差流年
+    description: str = ""
+    tags: list = Field(default_factory=list, sa_column=Column(JSON))
+    analysis: dict | None = Field(default=None, sa_column=Column(JSON))  # AI 全量分析（版本化缓存）
+    analysis_version: int = 0
     created_at: datetime = Field(default_factory=utcnow)

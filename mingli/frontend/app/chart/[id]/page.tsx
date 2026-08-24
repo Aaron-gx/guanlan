@@ -109,6 +109,9 @@ export default function ChartPage({ params }: { params: Promise<{ id: string }> 
             </div>
           </div>
           <div className="flex gap-[8px] print:hidden">
+            <Link href={`/kline?chart_id=${chart.id}`} className="btn btn-ghost !h-[36px] !text-[0.84375rem] no-underline" style={{ lineHeight: "36px" }}>
+              人生K线 →
+            </Link>
             <button className="btn btn-ghost !h-[36px] !text-[0.84375rem]" onClick={scrollToReport}>
               查看轻规则报告 →
             </button>

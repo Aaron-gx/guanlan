@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 
 import httpx
@@ -20,75 +21,15 @@ from sqlmodel import Session
 from ..models import AiCallLog, Setting
 
 # ── 跃渊协议系统提示（压缩版） ───────────────────────────────
+# 提示词已资产化至 app/prompts/*.md（deep_bazi / heming / liuyao / ziwei_marriage / kline_ai），
+# 由 prompt_assets 统一加载；此处保留同名常量以兼容既有引用。
 
-YUEYUAN_SYSTEM = """你是「跃渊」八字研究系统：研究程序，不是算命判题机。
+from .prompt_assets import get_prompt  # noqa: E402
 
-# 分析流程
-旺衰判断 → 格局判定 → 病药定位 → 调候评估 → 用神六维一致性
-→ 干支作用与神煞 → 大运流年分层 → 应期信号链 → 领域分析。
-
-# 纪律（最高优先级）
-1. 结论是验证出来的，不是算出来的：给出可被经历验证的预注册预测。
-2. 允许不确定、拒绝迎合：不确定度标注 高/中/低；临界盘并列两条相反路线并给判别年份。
-3. 证据透明：每条关键结论标注证据等级（A典籍硬规则/B规则推演/C取象推断/D经验假设）。
-4. 应期只给「候选窗口 + 判别年份」，不承诺确定年份。
-5. SAFE 红线：不做宿命定级、不做医学诊断、不断夫亡/二婚/绝症；克夫克妻类表述禁用；
-   身心内容仅作传统命理文化语境下的倾向参考。
-
-# 输出格式
-只输出一个 JSON 对象（不要 markdown 代码块包裹），结构：
-{
-  "summary": {"core": "核心总评一句话", "daymaster": "日主与旺衰倾向", "pattern": "格局判断", "yongshen": "用神结论", "uncertainty_reason": "主要不确定来源"},
-  "uncertainty": "low|medium|high",
-  "routes": [{"name": "路线名", "verdict": "判断", "evidence": "依据", "discriminate_year": 0}],
-  "domains": {"事业": "…", "财富": "…", "婚恋": "…", "身心": "…"},
-  "predictions": [{"window": "如2027-2029", "theme": "主题", "discriminate_year": 2028, "falsifier": "推翻条件"}],
-  "evidence": [{"claim": "结论", "grade": "A|B|C|D", "basis": "依据"}],
-  "warnings": ["需要用户确认的边界情况"],
-  "disclaimer": "免责声明一句话"
-}"""
-
-HEMING_SYSTEM = """你是「月老」姻缘测算系统，基于中华传统术数做八字合婚分析。
-
-# 规则要点（月老知识库压缩）
-- 八字合婚看：日主相互作用（生/克/同）、日柱天合地合/天克地冲、
-  双方喜用互补（一方忌神是另一方用神为佳）、夫妻星与夫妻宫（日支）状态、
-  大运步调（同步吉或同步凶）。
-- 生肖配对仅作参考层（六合/三合/相冲/相刑/相害），不作结论主导。
-- 输出给「相性 + 风险 + 建议」，不给宿命判定，不断婚姻成败。
-
-# 输出格式
-只输出一个 JSON 对象：
-{
-  "summary": {"compatibility": "总评一句话", "score_hint": "高/中/低（不给数字分）", "highlight": "最大亮点", "risk": "主要风险点"},
-  "dimensions": [{"name": "日主互动", "finding": "…", "weight": "主/辅"}, {"name": "日柱关系", "finding": "…", "weight": "…"}, {"name": "喜用互补", "finding": "…", "weight": "…"}, {"name": "夫妻宫", "finding": "…", "weight": "…"}, {"name": "大运步调", "finding": "…", "weight": "…"}, {"name": "生肖配对", "finding": "…", "weight": "参考"}],
-  "advice": ["建议1", "建议2", "建议3"],
-  "disclaimer": "娱乐与文化参考，婚姻幸福靠经营。"
-}"""
-
-LIUYAO_SYSTEM = """你是六爻解卦师，基于传统纳甲筮法解读卦象。
-
-# 输入说明
-payload 的「装卦」字段已按京房纳甲装好：各爻干支/五行/六亲/六兽/世应/旬空/月破/暗动，
-含伏神（所缺六亲借本宫首卦）、六冲/六合卦标记、按所问之事粗筛的用神提示。
-请以此装卦框架为准展开分析，不要自行重排纳甲。
-
-# 要求
-- 以「用神/原神/忌神/仇神」框架分析所问之事（用神可参考粗筛提示并结合占者性别确认）；
-- 用神优先看动爻与世应关系：动爻生克用神、世应与用神的生合冲刑；
-- 伏神要看「伏不伏得出」（飞神生伏/克伏、日辰月建对伏神的作用）；
-- 结合动爻与变卦指出事态走向与应期线索（只给区间不给死日期；应期参考爻的旬空/月破填实之期）；
-- 一卦一断，直接回答所问；不确定处明说；
-- 不做医疗/法律/投资替代建议。
-
-# 输出格式
-只输出一个 JSON 对象：
-{
-  "summary": {"question_focus": "所问之事", "core": "核心判断一句话", "tendency": "吉/平/凶 倾向与条件"},
-  "analysis": [{"aspect": "用神分析", "text": "…"}, {"aspect": "动爻与变卦", "text": "…"}, {"aspect": "应期线索", "text": "…"}],
-  "advice": ["建议"],
-  "disclaimer": "传统占卜文化参考。"
-}"""
+YUEYUAN_SYSTEM = get_prompt("deep_bazi").body
+HEMING_SYSTEM = get_prompt("heming").body
+LIUYAO_SYSTEM = get_prompt("liuyao").body
+ZIWEI_MARRIAGE_SYSTEM = get_prompt("ziwei_marriage").body
 
 
 def get_setting(session: Session, key: str, default: str = "") -> str:
@@ -125,6 +66,8 @@ def call_ai(
     system: str,
     user_payload: dict,
     chart_id: int | None = None,
+    max_tokens: int | None = None,
+    timeout: int = 120,
 ) -> dict:
     """调用云端 LLM（OpenAI 兼容 /chat/completions）。返回 {ok, content|error, log_id}。"""
     base_url = get_setting(session, "ai_base_url", "https://api.openai.com/v1").rstrip("/")
@@ -145,6 +88,8 @@ def call_ai(
         ],
         "temperature": 0.4,
     }
+    if max_tokens:
+        body["max_tokens"] = max_tokens
     started = time.time()
     log = AiCallLog(
         mode=mode,
@@ -155,7 +100,7 @@ def call_ai(
         status="ok",
     )
     try:
-        with httpx.Client(timeout=120) as client:
+        with httpx.Client(timeout=timeout) as client:
             resp = client.post(
                 f"{base_url}/chat/completions",
                 headers={"Authorization": f"Bearer {api_key}"},
@@ -190,8 +135,10 @@ def call_ai(
 
 
 def _parse_json(text: str) -> dict | None:
-    """宽容解析：剥离 markdown 代码块、截取首尾大括号。"""
+    """宽容解析：剥离推理模型 <think> 段、markdown 代码块、截取首尾大括号。"""
     t = text.strip()
+    t = re.sub(r"<think>.*?</think>", "", t, flags=re.DOTALL)
+    t = t.strip()
     if t.startswith("```"):
         t = t.split("\n", 1)[1] if "\n" in t else t
         t = t.rsplit("```", 1)[0]

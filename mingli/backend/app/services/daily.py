@@ -87,5 +87,16 @@ def daily_overview(chart_row) -> dict:
             else "未查到当前大运"
         ),
         "day_note": rel_map,
+        "fortune_score": _fortune_score_safe(chart_row),
         "note": "民俗文化参考，非科学论断。",
     }
+
+
+def _fortune_score_safe(chart_row) -> dict | None:
+    """今日量化评分（kline 引擎）；八字盘结构异常时静默返回 None，不影响速览。"""
+    try:
+        from .kline import daily_fortune_score
+
+        return daily_fortune_score(chart_row)
+    except Exception:  # noqa: BLE001
+        return None

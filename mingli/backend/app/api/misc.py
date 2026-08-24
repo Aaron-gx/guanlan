@@ -1,18 +1,66 @@
-"""今日速览/黄历、医养（五运六气/子午流注）、风水（飞星/峦头/圈地）。"""
+"""今日速览/黄历、医养（五运六气/子午流注）、风水（飞星/峦头/圈地）、站内搜索。"""
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlmodel import Session, select
+from sqlmodel import Session, or_, select
 
 from ..db import get_session
-from ..models import Chart, GeoArea, Person
+from ..models import CelebrityCase, Chart, GeoArea, Person
 from ..security import require_user
 from ..services import daily as daily_svc
 from ..services import fengshui as fs
 from ..services import medical as med
 
 router = APIRouter(tags=["misc"])
+
+
+# ── 站内搜索（人物 / 名人案例） ────────────────────────
+
+@router.get("/search")
+def search_all(
+    q: str,
+    session: Session = Depends(get_session),
+    username: str = Depends(require_user),
+):
+    """关键词搜索：人物档案（含命盘提示）与名人案例。"""
+    kw = q.strip()
+    if not kw:
+        return {"q": q, "persons": [], "cases": []}
+
+    persons = session.exec(
+        select(Person).where(Person.name.contains(kw), Person.deleted_at == None)  # type: ignore[union-attr]  # noqa: E712
+        .order_by(Person.id)
+        .limit(20)
+    ).all()
+    person_rows = []
+    for p in persons:
+        charts = session.exec(
+            select(Chart).where(Chart.person_id == p.id).order_by(Chart.id.desc())  # type: ignore[union-attr]
+        ).all()
+        bazi = next((c for c in charts if c.system == "bazi"), None)
+        person_rows.append({
+            "id": p.id, "name": p.name, "gender": p.gender, "relation": p.relation,
+            "bazi_chart_id": bazi.id if bazi else None,
+            "chart_count": len(charts),
+        })
+
+    cases = session.exec(
+        select(CelebrityCase).where(
+            or_(
+                CelebrityCase.name.contains(kw),        # type: ignore[union-attr]
+                CelebrityCase.name_en.contains(kw),     # type: ignore[union-attr]
+                CelebrityCase.category.contains(kw),    # type: ignore[union-attr]
+            )
+        ).order_by(CelebrityCase.id)
+        .limit(20)
+    ).all()
+    case_rows = [
+        {"id": c.id, "name": c.name, "name_en": c.name_en, "category": c.category,
+         "day_master": (c.chart_digest or {}).get("日主", "")}
+        for c in cases
+    ]
+    return {"q": q, "persons": person_rows, "cases": case_rows}
 
 
 # ── 今日速览 / 黄历 ──────────────────────────────────
