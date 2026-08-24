@@ -2,6 +2,8 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 ARG BACKEND_URL=http://backend:8000
 ENV BACKEND_URL=$BACKEND_URL
+# 镜像构建用 standalone 输出（本地 npm run start 不受影响）
+ENV NEXT_OUTPUT_STANDALONE=1
 COPY package.json ./
 RUN npm install --no-audit --no-fund
 COPY . .
