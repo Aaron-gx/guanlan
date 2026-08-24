@@ -6,11 +6,19 @@ import { useLoadReveal } from "@/lib/gsap";
 import { formatCnDate } from "@/lib/format";
 
 interface Prediction {
-  id: number; chart_id: number; person: string;
-  content: { window?: string; theme?: string; discriminate_year?: number | string; falsifier?: string };
+  id: number; chart_id: number | null; person: string; source?: string;
+  content: {
+    window?: string; theme?: string; discriminate_year?: number | string; falsifier?: string;
+    question?: string; summary?: string;
+  };
   content_hash: string; status: string; locked_at: string;
   verdicts: { verdict: string; note: string; at: string }[];
 }
+
+const SOURCE_LABEL: Record<string, string> = {
+  liuyao: "六爻", meihua: "梅花易数", qimen: "奇门遁甲",
+  heming: "姻缘签", fengshui: "风水", chart: "八字深读",
+};
 interface Experience { id: number; year: number; domain: string; event: string }
 
 const VERDICT_OPTS: [string, string][] = [
@@ -130,7 +138,7 @@ export default function VerifyPage() {
             {preds?.length === 0 && (
               <div className="panel p-[var(--space-lg)]">
                 <p className="m-0 text-[var(--text-sm)] text-[var(--color-ink-2)]">
-                  还没有预测。到任一八字盘的「AI 深读」生成分析后，预测会自动锁定到这里。
+                  还没有预测。八字盘「AI 深读」会自动锁定到这里；六爻 / 梅花 / 奇门 / 姻缘签的结果页也可点「记入验证本」一键预注册。
                 </p>
               </div>
             )}
@@ -141,19 +149,35 @@ export default function VerifyPage() {
                 return (
                   <li key={p.id} className="panel p-[var(--space-md)]">
                     <div className="flex flex-wrap items-center justify-between gap-[var(--space-xs)]">
-                      <span className="font-display font-bold text-[var(--color-primary)]">{p.person}</span>
+                      <span className="flex items-center gap-[var(--space-2xs)]">
+                        <span className="font-display font-bold text-[var(--color-primary)]">{p.person}</span>
+                        {p.source && p.source !== "chart" && (
+                          <span className="badge badge-ai">{SOURCE_LABEL[p.source] ?? p.source}</span>
+                        )}
+                      </span>
                       {vs ? (
                         <span className="badge" style={{ background: vs.bg, color: vs.fg }}>{last.verdict}</span>
                       ) : (
                         <span className="badge">待验证 · #{p.content_hash.slice(0, 6)}</span>
                       )}
                     </div>
-                    <p className="mt-[var(--space-xs)] mb-[var(--space-2xs)] text-[var(--text-sm)]">
-                      窗口 <b>{p.content.window ?? "—"}</b>：{p.content.theme ?? "—"}
-                      {p.content.discriminate_year ? <span className="text-[var(--color-ink-3)]">（判别年份 {p.content.discriminate_year}）</span> : null}
-                    </p>
-                    {p.content.falsifier && (
-                      <p className="m-0 text-[0.8125rem] text-[var(--color-ink-3)]">推翻条件：{p.content.falsifier}</p>
+                    {p.content.question ? (
+                      <>
+                        <p className="mt-[var(--space-xs)] mb-[var(--space-2xs)] text-[var(--text-sm)]">
+                          所问：<b>{p.content.question}</b>
+                        </p>
+                        <p className="m-0 text-[0.8125rem] text-[var(--color-ink-2)] leading-relaxed">断语：{p.content.summary}</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="mt-[var(--space-xs)] mb-[var(--space-2xs)] text-[var(--text-sm)]">
+                          窗口 <b>{p.content.window ?? "—"}</b>：{p.content.theme ?? "—"}
+                          {p.content.discriminate_year ? <span className="text-[var(--color-ink-3)]">（判别年份 {p.content.discriminate_year}）</span> : null}
+                        </p>
+                        {p.content.falsifier && (
+                          <p className="m-0 text-[0.8125rem] text-[var(--color-ink-3)]">推翻条件：{p.content.falsifier}</p>
+                        )}
+                      </>
                     )}
                     <p className="m-0 mt-[var(--space-2xs)] text-[0.75rem] text-[var(--color-ink-3)]">锁定于 {formatCnDate(p.locked_at)}</p>
 

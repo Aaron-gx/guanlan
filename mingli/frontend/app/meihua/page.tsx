@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import AiProgress from "@/components/AiProgress";
+import RecordVerify from "@/components/RecordVerify";
 
 interface Gua {
   name: string; up: string; down: string; up_symbol: string; down_symbol: string; up_wuxing?: string; down_wuxing?: string;
@@ -121,6 +122,13 @@ export default function MeihuaPage() {
               </div>
               <p className="m-0 text-[var(--text-lg)] font-display font-semibold text-[var(--color-primary)]">{gua.断语}</p>
               <p className="m-0 text-[var(--text-xs)] text-[var(--color-ink-3)]">{gua.note}</p>
+              <div className="flex justify-end pt-[var(--space-2xs)]">
+                <RecordVerify
+                  source="meihua"
+                  question={gua.question || question || "未填写所问之事"}
+                  summary={`本卦${gua.本卦.name ?? ""}→变卦${gua.变卦.name ?? ""}｜体${gua.体卦.卦}用${gua.用卦.卦}·${gua.体用关系}｜动爻${gua.动爻位置}｜断语：${gua.断语}`.slice(0, 300)}
+                />
+              </div>
             </div>
 
             {gua.interpretation ? (

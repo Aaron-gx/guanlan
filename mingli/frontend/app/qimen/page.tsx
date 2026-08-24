@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import AiProgress from "@/components/AiProgress";
+import RecordVerify from "@/components/RecordVerify";
 
 interface Palace {
   palace: number; name: string; direction: string; trigram: string;
@@ -107,6 +108,13 @@ export default function QimenPage() {
               {c.yima?.branch && <span className="badge">马星 {c.yima.branch}（{c.yima.palace}宫）</span>}
               <span className="badge">值符 {c.zhifu.star}（{c.zhifu.palace}宫）</span>
               <span className="badge">值使 {c.zhishi.door}（{c.zhishi.palace}宫）</span>
+              <div className="ml-auto">
+                <RecordVerify
+                  source="qimen"
+                  question={`${qtype}｜${goal || "未填写所问"}`}
+                  summary={`${c.dun_type}·${c.yuan}·第${c.ju_number}局｜值符${c.zhifu.star}${c.zhifu.palace}宫 值使${c.zhishi.door}${c.zhishi.palace}宫${c.detected_patterns?.length ? "｜格局：" + c.detected_patterns.map((x) => x.name).join("、") : ""}`.slice(0, 300)}
+                />
+              </div>
             </div>
 
             {/* 九宫格 */}

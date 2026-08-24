@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { api, ApiError, Person } from "@/lib/api";
 import { useLoadReveal } from "@/lib/gsap";
+import RecordVerify from "@/components/RecordVerify";
 
 /* ── 类型 ─────────────────────────────────────────── */
 interface ChartBrief { id: number; summary: { 四柱: Record<string, string>; 乾造坤造: string } }
@@ -316,6 +317,13 @@ export default function YinyuanPage() {
                   <p className="m-0 text-[var(--text-sm)]"><b className="text-[var(--color-primary)]">签解：</b>{stick.interpretation}{stick.generic ? <span className="text-[var(--color-ink-3)]">（按签级通解）</span> : null}</p>
                   <p className="m-0 text-[var(--text-sm)]"><b className="text-[var(--color-primary)]">姻缘解读：</b>{stick.love_reading}{stick.generic ? <span className="text-[var(--color-ink-3)]">（按签级通解）</span> : null}</p>
                   <p className="m-0 text-[var(--text-xs)] text-[var(--color-ink-3)]">抽取于 {stick.drawn_at}。同一时辰重抽不变，给缘分一点时间。</p>
+                  <div className="flex justify-end">
+                    <RecordVerify
+                      source="heming"
+                      question={`${qName} 问姻缘：${qQuestion}`}
+                      summary={`第${stick.no}签·${stick.grade}｜${stick.interpretation.slice(0, 120)}`.slice(0, 300)}
+                    />
+                  </div>
                 </div>
               </div>
             )}

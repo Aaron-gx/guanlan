@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import AiProgress from "@/components/AiProgress";
+import RecordVerify from "@/components/RecordVerify";
 import { wxEl } from "@/components/wuxing";
 
 interface YaoLine {
@@ -134,6 +135,11 @@ export default function LiuyaoPage() {
                   {zg.本卦.卦宫} · {zg.本卦.卦类型} · 世{zg.本卦.世} 应{zg.本卦.应}
                 </span>
               </div>
+              <RecordVerify
+                source="liuyao"
+                question={question || "未填写所问之事"}
+                summary={`${zg.本卦.卦名}${zg.变卦 ? `→${zg.变卦.卦名}` : ""}｜${zg.本卦.卦宫}·世${zg.本卦.世}应${zg.本卦.应}｜用神${zg.用神.用神}｜${gua.interpretation?.summary?.core ?? gua.note_interpretation ?? ""}`.slice(0, 300)}
+              />
               <div className="flex flex-wrap gap-[var(--space-2xs)]">
                 {(zg.本卦.六冲卦 || zg.本卦.六合卦) && (
                   <span className="badge">{zg.本卦.六冲卦 ? "六冲卦" : "六合卦"}</span>

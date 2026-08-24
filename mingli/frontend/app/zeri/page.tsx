@@ -19,6 +19,21 @@ interface Recommend {
 
 const EVENTS = ["入宅", "开业", "动土", "婚嫁", "签约", "出行"];
 
+/* ── 家人冲煞对照：日支六冲 → 生肖 ── */
+const ZHI = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
+const ZODIAC = ["鼠", "牛", "虎", "兔", "龙", "蛇", "马", "羊", "猴", "鸡", "狗", "猪"];
+const CHONG: Record<string, string> = {
+  子: "午", 午: "子", 丑: "未", 未: "丑", 寅: "申", 申: "寅",
+  卯: "酉", 酉: "卯", 辰: "戌", 戌: "辰", 巳: "亥", 亥: "巳",
+};
+
+function dayChong(dayGanzhi: string): { zhi: string; animal: string } | null {
+  const zhi = dayGanzhi?.[1];
+  if (!zhi || !CHONG[zhi]) return null;
+  const c = CHONG[zhi];
+  return { zhi: c, animal: ZODIAC[ZHI.indexOf(c)] };
+}
+
 export default function ZeriPage() {
   const revealRef = useLoadReveal<HTMLDivElement>();
   const [event, setEvent] = useState("开业");
@@ -28,6 +43,19 @@ export default function ZeriPage() {
   const [openDay, setOpenDay] = useState<DayInfo | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [family, setFamily] = useState<{ name: string; animal: string }[]>([]);
+
+  useEffect(() => {
+    api.get<{ name: string; birth_profile?: { year?: number } | null }[]>("/api/person")
+      .then((list) =>
+        setFamily(
+          list
+            .filter((p) => p.birth_profile?.year)
+            .map((p) => ({ name: p.name, animal: ZODIAC[(((p.birth_profile!.year as number) - 4) % 12 + 12) % 12] })),
+        ),
+      )
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     api.get<DayInfo>(`/api/zeri/day/${new Date().toISOString().slice(0, 10)}`).then(setToday).catch(() => {});
@@ -141,6 +169,21 @@ export default function ZeriPage() {
                             {h.时辰}
                           </span>
                         ))}
+                        {dayChong(d.day_ganzhi) && (
+                          (() => {
+                            const c = dayChong(d.day_ganzhi)!;
+                            const hit = family.filter((f) => f.animal === c.animal);
+                            return (
+                              <span
+                                key="chong"
+                                className="badge"
+                                style={hit.length ? { background: "var(--color-danger-tint)", color: "var(--color-danger)" } : undefined}
+                              >
+                                日冲{c.zhi}（属{c.animal}）{hit.length ? `· 冲家人：${hit.map((f) => f.name).join("、")}` : ""}
+                              </span>
+                            );
+                          })()
+                        )}
                         <span className="badge">三煞{d.sansha_fang}</span>
                         {d.suitable_events.length > 0 && <span className="badge">当日宜：{d.suitable_events.join("、")}</span>}
                       </div>

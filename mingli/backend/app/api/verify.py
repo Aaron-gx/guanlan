@@ -1,6 +1,9 @@
 """验证本：预注册预测（锁定）/ 经历记录 / 四态裁决。"""
 from __future__ import annotations
 
+import hashlib
+import json
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlmodel import Session, select
@@ -26,8 +29,12 @@ def list_predictions(
     preds = session.exec(q).all()
     out = []
     for p in preds:
-        chart = session.get(Chart, p.chart_id)
-        person = session.get(Person, chart.person_id) if chart else None
+        chart = session.get(Chart, p.chart_id) if p.chart_id else None
+        person = None
+        if chart:
+            person = session.get(Person, chart.person_id)
+        elif p.person_id:
+            person = session.get(Person, p.person_id)
         verifs = session.exec(
             select(Verification).where(Verification.prediction_id == p.id)  # type: ignore[union-attr]
         ).all()
@@ -35,7 +42,8 @@ def list_predictions(
             {
                 "id": p.id,
                 "chart_id": p.chart_id,
-                "person": person.name if person else "?",
+                "person": person.name if person else "—",
+                "source": p.source or ("chart" if chart else ""),
                 "content": p.content,
                 "content_hash": p.content_hash,
                 "status": p.status,
@@ -47,6 +55,36 @@ def list_predictions(
             }
         )
     return out
+
+
+class PredictionBody(BaseModel):
+    """卦象/签文等无盘预测的预注册录入。"""
+
+    source: str = Field(min_length=1, max_length=32)  # liuyao / meihua / qimen / heming …
+    question: str = Field(min_length=2, max_length=500)
+    summary: str = Field(min_length=2, max_length=1000)
+    person_id: int | None = None
+
+
+@router.post("/verify/prediction", status_code=201)
+def create_prediction(
+    body: PredictionBody,
+    session: Session = Depends(get_session),
+    username: str = Depends(require_user),
+):
+    if body.person_id is not None and session.get(Person, body.person_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "人物不存在")
+    content = {
+        "source": body.source.strip(),
+        "question": body.question.strip(),
+        "summary": body.summary.strip(),
+    }
+    digest = hashlib.sha256(json.dumps(content, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    pred = Prediction(person_id=body.person_id, source=body.source.strip(), content=content, content_hash=digest)
+    session.add(pred)
+    session.commit()
+    session.refresh(pred)
+    return {"id": pred.id, "locked_at": pred.locked_at.isoformat(), "content_hash": digest}
 
 
 class ExperienceBody(BaseModel):

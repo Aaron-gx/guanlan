@@ -92,11 +92,16 @@ class Setting(SQLModel, table=True):
 # ── P1：验证本（预注册 → 经历 → 四态裁决） ────────────────────
 
 class Prediction(SQLModel, table=True):
-    """预注册预测（Phase A）。创建即锁定：content 禁改，只能新增后验。"""
+    """预注册预测（Phase A）。创建即锁定：content 禁改，只能新增后验。
+
+    两种来源：命盘/深读（chart_id）与占卜卦象（source + person_id）。
+    """
 
     id: int | None = Field(default=None, primary_key=True)
-    chart_id: int = Field(foreign_key="chart.id", index=True)
+    chart_id: int | None = Field(default=None, foreign_key="chart.id", index=True)
     reading_id: int | None = Field(default=None, foreign_key="reading.id")
+    person_id: int | None = Field(default=None, foreign_key="person.id")
+    source: str = ""  # liuyao / meihua / qimen / heming / chart / …
     content: dict = Field(sa_column=Column(JSON))
     content_hash: str
     status: str = "pending"  # pending / judged

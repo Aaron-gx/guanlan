@@ -41,6 +41,8 @@ export default function FengshuiPage() {
   const [xiang, setXiang] = useState("午");
   const [feixing, setFeixing] = useState<Feixing | null>(null);
   const [areaName, setAreaName] = useState("");
+  const [areaPerson, setAreaPerson] = useState("");
+  const [persons, setPersons] = useState<{ id: number; name: string }[]>([]);
   const [savedMsg, setSavedMsg] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -127,6 +129,10 @@ export default function FengshuiPage() {
     }
   }
 
+  useEffect(() => {
+    api.get<{ id: number; name: string }[]>("/api/person").then(setPersons).catch(() => {});
+  }, []);
+
   async function saveArea() {
     if (points.current.length < 4 || !luantou) return;
     setBusy(true);
@@ -136,6 +142,7 @@ export default function FengshuiPage() {
         name: areaName || "未命名地块",
         boundary: { type: "Polygon", coordinates: [ring] },
         analysis: luantou,
+        person_id: areaPerson ? Number(areaPerson) : null,
       });
       setSavedMsg("已存档（含边界与分析结果）");
     } catch (e2) {
@@ -182,6 +189,10 @@ export default function FengshuiPage() {
               <div className="mt-[var(--space-2xs)] flex flex-wrap items-center gap-[var(--space-xs)] pt-[var(--space-sm)] border-t border-[var(--border-soft)]">
                 <input className="field !h-9 flex-1 min-w-[140px]" placeholder="地块名称（如：老家宅基）"
                   value={areaName} onChange={(e) => setAreaName(e.target.value)} />
+                <select className="field !h-9" value={areaPerson} onChange={(e) => setAreaPerson(e.target.value)}>
+                  <option value="">不关联人物</option>
+                  {persons.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </select>
                 <button className="btn !h-9" onClick={saveArea} disabled={busy}>
                   {savedMsg ? savedMsg : "存入档案"}
                 </button>

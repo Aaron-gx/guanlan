@@ -28,6 +28,7 @@ def init_db() -> None:
 
     SQLModel.metadata.create_all(engine)
     _migrate_user_role()
+    _migrate_prediction()
     ensure_admin()
     _seed_cases()
 
@@ -49,6 +50,49 @@ def _migrate_user_role() -> None:
         if not admins:
             session.execute(text('UPDATE "user" SET role = \'admin\' WHERE username = \'master\''))
             session.commit()
+
+
+def _migrate_prediction() -> None:
+    """prediction 表升级：chart_id 放宽可空 + 新增 person_id/source（表重建，幂等）。
+
+    占卜卦象没有命盘（chart），预注册验证本需要容纳无盘预测。
+    SQLite 无法 ALTER 放宽 NOT NULL，走建新表→搬数据→改名。
+    """
+    from sqlalchemy import text
+
+    with Session(engine) as session:
+        cols = [r[1] for r in session.execute(text('PRAGMA table_info("prediction")'))]
+        if not cols or "source" in cols:
+            return
+        session.execute(
+            text(
+                """
+                CREATE TABLE prediction_new (
+                    id INTEGER PRIMARY KEY,
+                    chart_id INTEGER REFERENCES chart (id),
+                    reading_id INTEGER REFERENCES reading (id),
+                    person_id INTEGER REFERENCES person (id),
+                    source VARCHAR DEFAULT '' NOT NULL,
+                    content JSON NOT NULL,
+                    content_hash VARCHAR NOT NULL,
+                    status VARCHAR NOT NULL,
+                    locked_at DATETIME NOT NULL
+                )
+                """
+            )
+        )
+        session.execute(
+            text(
+                """
+                INSERT INTO prediction_new (id, chart_id, reading_id, content, content_hash, status, locked_at)
+                SELECT id, chart_id, reading_id, content, content_hash, status, locked_at FROM prediction
+                """
+            )
+        )
+        session.execute(text("DROP TABLE prediction"))
+        session.execute(text("ALTER TABLE prediction_new RENAME TO prediction"))
+        session.execute(text("CREATE INDEX ix_prediction_chart_id ON prediction (chart_id)"))
+        session.commit()
 
 
 def _seed_cases() -> None:
