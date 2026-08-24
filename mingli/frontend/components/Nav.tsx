@@ -62,7 +62,8 @@ function tabActive(pathname: string, href: string) {
 
 type Translate = (key: string) => string;
 
-/** 分组下拉：按钮留在滚动容器内，菜单 portal 到 body。 */
+/** 分组下拉：按钮留在滚动容器内，菜单 portal 到 body。
+ * 桌面鼠标悬停展开（150ms 延迟收起，允许斜向移入菜单）；触屏仍可点击展开。 */
 function NavGroup({
   group,
   pathname,
@@ -70,6 +71,8 @@ function NavGroup({
   open,
   onToggle,
   onClose,
+  onHoverOpen,
+  onHoverLeave,
 }: {
   group: TabGroup;
   pathname: string;
@@ -77,6 +80,8 @@ function NavGroup({
   open: boolean;
   onToggle: () => void;
   onClose: () => void;
+  onHoverOpen: () => void;
+  onHoverLeave: () => void;
 }) {
   const btnRef = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -97,6 +102,8 @@ function NavGroup({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={onToggle}
+        onMouseEnter={onHoverOpen}
+        onMouseLeave={onHoverLeave}
         className="flex items-center gap-[1px] px-[13px] py-[7px] text-[0.875rem] rounded-[6px] whitespace-nowrap border-none cursor-pointer"
         style={active ? { background: "var(--brand)", color: "var(--on-brand)" } : { background: "transparent", color: "var(--brand)" }}
       >
@@ -111,6 +118,8 @@ function NavGroup({
           <div
             role="menu"
             aria-label={t(group.key)}
+            onMouseEnter={onHoverOpen}
+            onMouseLeave={onHoverLeave}
             style={{ position: "fixed", left: pos.left, top: pos.top, zIndex: 60, minWidth: 150 }}
             className="panel !py-[5px] flex flex-col"
           >
@@ -145,7 +154,21 @@ export default function Nav() {
   const pathname = usePathname();
   const { locale, setLocale, t } = useLocale();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const hoverCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   if (pathname === "/login") return null;
+
+  function cancelHoverClose() {
+    clearTimeout(hoverCloseTimer.current);
+  }
+  function hoverOpen(key: string) {
+    cancelHoverClose();
+    setOpenGroup(key);
+  }
+  function hoverLeave() {
+    cancelHoverClose();
+    hoverCloseTimer.current = setTimeout(() => setOpenGroup(null), 150);
+  }
+  useEffect(() => () => clearTimeout(hoverCloseTimer.current), []);
 
   function logout() {
     api.post("/api/auth/logout", {}).finally(() => {
@@ -205,6 +228,8 @@ export default function Nav() {
                 open={openGroup === g.key}
                 onToggle={() => setOpenGroup(openGroup === g.key ? null : g.key)}
                 onClose={() => setOpenGroup(null)}
+                onHoverOpen={() => hoverOpen(g.key)}
+                onHoverLeave={hoverLeave}
               />
             ))}
             {(() => {
@@ -268,7 +293,8 @@ function CloseGroupEffects({
     if (!openGroup) return;
     const onDown = (e: MouseEvent) => {
       const el = e.target as HTMLElement | null;
-      if (!el?.closest?.('button[aria-haspopup="menu"]')) setOpenGroup(null);
+      // 菜单内部（含菜单项链接）不在此关闭：链接由自身 onClick 关闭并跳转
+      if (!el?.closest?.('button[aria-haspopup="menu"]') && !el?.closest?.('[role="menu"]')) setOpenGroup(null);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenGroup(null);
