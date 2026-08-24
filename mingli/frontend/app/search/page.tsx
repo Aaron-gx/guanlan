@@ -9,7 +9,10 @@ import { useLocale } from "@/lib/i18n";
 
 interface SearchRow {
   q: string;
-  persons: { id: number; name: string; gender: string; relation: string; bazi_chart_id: number | null; chart_count: number }[];
+  persons: {
+    id: number; name: string; gender: string; relation: string; bazi_chart_id: number | null; chart_count: number;
+    experiences?: { year: number; domain: string; event: string }[];
+  }[];
   cases: { id: number; name: string; name_en: string; category: string; day_master: string }[];
 }
 
@@ -55,7 +58,7 @@ export default function SearchPage() {
         <section className="panel p-[16px_18px] mt-[16px]">
           <h3 className="!text-[0.875rem] font-display m-0 mb-[10px]">{t("search.persons")}（{rows.persons.length}）</h3>
           {rows.persons.map((p) => (
-            <div key={p.id} className="flex items-center justify-between gap-[10px] py-[8px] border-b border-[var(--border-soft)] last:border-b-0">
+            <div key={p.id} className="flex flex-wrap items-center justify-between gap-[10px] py-[8px] border-b border-[var(--border-soft)] last:border-b-0">
               <div className="min-w-0">
                 <Link href={`/profile?person=${p.id}`} className="no-underline font-display text-[0.9375rem]" style={{ color: "var(--brand)" }}>
                   {p.name}
@@ -71,7 +74,17 @@ export default function SearchPage() {
                     <Link href={`/kline?chart_id=${p.bazi_chart_id}`} className="badge no-underline">K线</Link>
                   </>
                 )}
+                <Link href={`/verify?person=${p.id}`} className="badge no-underline">验证本</Link>
               </div>
+              {p.experiences && p.experiences.length > 0 && (
+                <ul className="m-0 p-0 ps-[4px] list-none w-full flex flex-col gap-[2px]">
+                  {p.experiences.slice(0, 4).map((e, i) => (
+                    <li key={i} className="text-[0.8125rem] text-[var(--ink-light)]">
+                      <span className="data-mono">{e.year}</span> {e.domain} · {e.event}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           ))}
         </section>

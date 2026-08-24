@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlmodel import Session, or_, select
 
 from ..db import get_session
-from ..models import CelebrityCase, Chart, GeoArea, Person
+from ..models import CelebrityCase, Chart, Experience, GeoArea, Person
 from ..security import require_user
 from ..services import daily as daily_svc
 from ..services import fengshui as fs
@@ -39,9 +39,13 @@ def search_all(
             select(Chart).where(Chart.person_id == p.id).order_by(Chart.id.desc())  # type: ignore[union-attr]
         ).all()
         bazi = next((c for c in charts if c.system == "bazi"), None)
+        exps = session.exec(
+            select(Experience).where(Experience.person_id == p.id).order_by(Experience.year)  # type: ignore[union-attr]
+        ).all()
         person_rows.append({
             "id": p.id, "name": p.name, "gender": p.gender, "relation": p.relation,
             "bazi_chart_id": bazi.id if bazi else None,
+            "experiences": [{"year": e.year, "domain": e.domain, "event": e.event} for e in exps],
             "chart_count": len(charts),
         })
 
