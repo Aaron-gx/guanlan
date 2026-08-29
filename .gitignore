@@ -21,3 +21,6 @@ Thumbs.db
 
 # 参考用第三方项目，不入库
 github/
+
+# 本地工具
+.mimosa/

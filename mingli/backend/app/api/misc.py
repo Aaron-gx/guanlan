@@ -14,6 +14,47 @@ from ..services import medical as med
 
 router = APIRouter(tags=["misc"])
 
+# 高程采样固定上游（服务端代理；目标域名硬编码，不接受任何外部输入指定）
+ELEVATION_API_URL = "https://api.opentopodata.org/v1/srtm90m"
+ELEVATION_HOST = "api.opentopodata.org"
+
+
+def _elevation_fetch(locations: str) -> dict:
+    """高程采样代理，带 SSRF 边界防护：
+    仅允许 https + 固定域名，DNS 解析结果阻断私网/环回/链路本地/保留地址，禁止跟随重定向。"""
+    import ipaddress
+    import json
+    import socket
+    import urllib.error
+    import urllib.parse
+    import urllib.request
+
+    parsed = urllib.parse.urlsplit(ELEVATION_API_URL)
+    if parsed.scheme != "https" or parsed.hostname != ELEVATION_HOST:
+        raise HTTPException(502, "高程上游配置异常")
+    try:
+        infos = socket.getaddrinfo(parsed.hostname, 443)
+    except OSError as e:
+        raise HTTPException(502, f"高程上游域名解析失败（{e}）")
+    for info in infos:
+        addr = ipaddress.ip_address(info[4][0])
+        if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved or addr.is_multicast:
+            raise HTTPException(502, "高程上游解析到非公网地址，已阻断")
+
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D102
+            raise urllib.error.HTTPError(newurl, code, "重定向已阻断", headers, fp)
+
+    req = urllib.request.Request(
+        ELEVATION_API_URL,
+        data=json.dumps({"locations": locations}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    opener = urllib.request.build_opener(_NoRedirect)
+    with opener.open(req, timeout=20) as resp:
+        return json.loads(resp.read().decode())
+
 
 # ── 站内搜索（人物 / 名人案例） ────────────────────────
 
@@ -122,21 +163,18 @@ class LuantouBody(BaseModel):
 def luantou(body: LuantouBody, username: str = Depends(require_user)):
     samples = body.samples
     if body.points:
-        import json
-        import urllib.request
+        import math
 
         if len(body.points) > 100:
             raise HTTPException(400, "高程采样点最多 100 个")
+        for pair in body.points:
+            if len(pair) != 2 or not all(math.isfinite(v) for v in pair):
+                raise HTTPException(422, "采样点须为有限的 [经度, 纬度] 数值对")
         locations = "|".join(f"{lat:.5f},{lng:.5f}" for lng, lat in body.points)
-        req = urllib.request.Request(
-            "https://api.opentopodata.org/v1/srtm90m",
-            data=json.dumps({"locations": locations}).encode(),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
-                data = json.loads(resp.read().decode())
+            data = _elevation_fetch(locations)
+        except HTTPException:
+            raise
         except Exception as e:  # noqa: BLE001
             raise HTTPException(502, f"高程服务不可用，请稍后重试（{e}）")
         results = data.get("results") or []
