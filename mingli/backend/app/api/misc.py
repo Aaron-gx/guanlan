@@ -8,6 +8,7 @@ from sqlmodel import Session, or_, select
 from ..db import get_session
 from ..models import CelebrityCase, Chart, Experience, GeoArea, Person
 from ..security import require_user
+from ..services import access
 from ..services import daily as daily_svc
 from ..services import fengshui as fs
 from ..services import medical as med
@@ -72,8 +73,9 @@ def search_all(
     persons = session.exec(
         select(Person).where(Person.name.contains(kw), Person.deleted_at == None)  # type: ignore[union-attr]  # noqa: E712
         .order_by(Person.id)
-        .limit(20)
+        .limit(60)
     ).all()
+    persons = [p for p in persons if access.can_read_person(session, p, username)][:20]
     person_rows = []
     for p in persons:
         charts = session.exec(
@@ -113,6 +115,7 @@ def search_all(
 @router.get("/daily/{person_id}")
 def daily_overview(person_id: int, session: Session = Depends(get_session), username: str = Depends(require_user)):
     """基于某人最新八字盘的今日速览。"""
+    access.assert_person(session, person_id, username)
     chart = session.exec(
         select(Chart).where(Chart.person_id == person_id).order_by(Chart.id.desc())  # type: ignore[union-attr]
     ).first()
@@ -207,6 +210,10 @@ def save_area(body: GeoAreaBody, session: Session = Depends(get_session), userna
 @router.get("/fengshui/areas")
 def list_areas(session: Session = Depends(get_session), username: str = Depends(require_user)):
     areas = session.exec(select(GeoArea).order_by(GeoArea.id.desc())).all()  # type: ignore[union-attr]
+    areas = [
+        a for a in areas
+        if a.person_id is None or access.can_read_person(session, session.get(Person, a.person_id), username)
+    ]
     return [
         {
             "id": a.id,

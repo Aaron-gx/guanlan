@@ -121,6 +121,9 @@ export default function HomePage() {
                           {p.name}
                         </span>
                         <span className="badge shrink-0">{p.gender === "male" ? "乾造" : "坤造"}</span>
+                        {p.owner_username && p.is_owner === false && (
+                          <span className="tag shrink-0" title={`由 ${p.owner_username} 共享`}>共享</span>
+                        )}
                       </div>
                       {rel ? (
                         <span className={`badge ${rel.cls} shrink-0`}>{rel.text}</span>

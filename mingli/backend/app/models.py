@@ -33,8 +33,28 @@ class Person(SQLModel, table=True):
     # 档案出生信息快照（最近一次排盘的原始输入），供表单回填、避免重复填写；
     # 历史输入不变更，仍在 BirthInput 中逐条留痕。
     birth_profile: dict | None = Field(default=None, sa_column=Column(JSON))
+    # 多用户隔离：档案归属（创建者用户名）；他人须经 PersonShare 授权（亲属共享）才能访问
+    owner_username: str = Field(default="", index=True)
     created_at: datetime = Field(default_factory=utcnow)
     deleted_at: datetime | None = None  # 软删除
+
+
+class PersonShare(SQLModel, table=True):
+    """亲属共享授权（自选档案）：把指定档案共享给指定用户（可访问/排盘；删除与再授权仍限主人）。"""
+
+    id: int | None = Field(default=None, primary_key=True)
+    person_id: int = Field(foreign_key="person.id", index=True)
+    username: str = Field(index=True)
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class ShareAll(SQLModel, table=True):
+    """亲属共享授权（全部档案）：主人名下当前与未来的全部档案对指定用户可见。"""
+
+    id: int | None = Field(default=None, primary_key=True)
+    owner_username: str = Field(index=True)
+    username: str = Field(index=True)
+    created_at: datetime = Field(default_factory=utcnow)
 
 
 class BirthInput(SQLModel, table=True):

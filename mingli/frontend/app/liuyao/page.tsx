@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import AiProgress from "@/components/AiProgress";
 import RecordVerify from "@/components/RecordVerify";
@@ -46,6 +46,49 @@ function yaoSymbol(阳: boolean, 动: boolean) {
   return `${base} ${阳 ? "○" : "×"}`; // 老阳动记○，老阴动记×
 }
 
+const YAO_LABEL: Record<number, string> = {
+  6: "老阴（动爻 ×）",
+  7: "少阳",
+  8: "少阴",
+  9: "老阳（动爻 ○）",
+};
+
+/** 单枚硬币：翻转中呈旋转动效，落定显示 字(2)/背(3)。 */
+function Coin({ value, flipping }: { value: number; flipping: boolean }) {
+  const face = value === 3 ? "背" : "字";
+  const num = value === 3 ? "3" : "2";
+  const isBack = value === 3;
+  return (
+    <div
+      className={`coin-3d${flipping ? " is-flipping" : ""}`}
+      style={{
+        width: 64,
+        height: 64,
+        borderRadius: "50%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        border: "2px solid",
+        borderColor: isBack ? "var(--brand)" : "var(--border)",
+        background: isBack ? "var(--brand-light)" : "var(--panel)",
+        color: isBack ? "var(--brand)" : "var(--ink-light)",
+        boxShadow: "none",
+      }}
+      aria-hidden
+    >
+      {flipping ? (
+        <span className="ms-icon" style={{ fontSize: 26 }}>sync</span>
+      ) : (
+        <>
+          <span style={{ fontFamily: "var(--font-display)", fontSize: 20, lineHeight: 1 }}>{face}</span>
+          <span className="data-mono" style={{ fontSize: 12 }}>={num}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
 export default function LiuyaoPage() {
   const [method, setMethod] = useState<"coins" | "time" | "numbers">("coins");
   const [question, setQuestion] = useState("");
@@ -56,16 +99,49 @@ export default function LiuyaoPage() {
   const [busy, setBusy] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
 
+  // 现摇硬币：六次投掷（每次三枚：背=3 / 字=2），全部完成后再装卦
+  const [throws, setThrows] = useState<{ coins: number[]; sum: number }[]>([]);
+  const [flipping, setFlipping] = useState(false);
+  const [liveCoins, setLiveCoins] = useState<number[] | null>(null); // 本次翻转中→揭晓的三枚
+
+  function randomCoin(): number {
+    // 背=3 / 字=2 各半（非加密场景，等概率即可）
+    return Math.random() < 0.5 ? 3 : 2;
+  }
+
+  function throwOnce() {
+    if (flipping || throws.length >= 6) return;
+    setFlipping(true);
+    setLiveCoins(null);
+    const coins = [randomCoin(), randomCoin(), randomCoin()];
+    window.setTimeout(() => {
+      setLiveCoins(coins);
+      setThrows((t) => [...t, { coins, sum: coins[0] + coins[1] + coins[2] }]);
+      setFlipping(false);
+    }, 750);
+  }
+
   async function cast(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
     setErr("");
+    if (method === "coins") {
+      // 进入现摇流程：清空旧卦与记录，立即摇第一次
+      setGua(null);
+      setThrows([]);
+      setLiveCoins(null);
+      window.setTimeout(throwOnce, 60);
+      return;
+    }
+    await submitQigua();
+  }
+
+  async function submitQigua(values?: number[]) {
+    setBusy(true);
     setStartedAt(Date.now());
     try {
-      const body: Record<string, unknown> = { method, question };
-      if (method === "numbers") {
-        body.numbers = [Number(numA), Number(numB)];
-      }
+      const body: Record<string, unknown> = { method: values ? "values" : method, question };
+      if (method === "numbers") body.numbers = [Number(numA), Number(numB)];
+      if (values) body.values = values;
       setGua(await api.post<Gua>("/api/liuyao/qigua", body));
     } catch (e2) {
       setErr(e2 instanceof ApiError ? e2.message : String(e2));
@@ -73,6 +149,14 @@ export default function LiuyaoPage() {
       setBusy(false);
     }
   }
+
+  // 六次摇完 → 自动装卦
+  useEffect(() => {
+    if (throws.length === 6 && !flipping && !gua && !busy) {
+      submitQigua(throws.map((t) => t.sum));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [throws, flipping]);
 
   const zg = gua?.装卦;
   const ys = zg?.用神;
@@ -109,9 +193,58 @@ export default function LiuyaoPage() {
           </div>
         )}
         <button className="btn" disabled={busy} data-state={busy ? "loading" : undefined}>
-          {busy ? "起卦中…" : "起卦"}
+          {busy ? "起卦中…" : method === "coins" && throws.length === 0 ? "开始摇卦" : method === "coins" ? "重新摇" : "起卦"}
         </button>
       </form>
+
+      {/* 现摇硬币面板：三枚硬币翻转动效 + 逐次数值 + 爻象累积 */}
+      {method === "coins" && (throws.length > 0 || liveCoins !== null || flipping) && (
+        <section className="panel p-[var(--space-lg)] flex flex-col gap-[var(--space-md)]" aria-live="polite">
+          <div className="flex items-center justify-between flex-wrap gap-[var(--space-xs)]">
+            <h3 className="!text-[var(--text-base)] m-0 font-display">
+              现摇硬币 · 第 {Math.min(throws.length + (flipping ? 1 : 0), 6)} / 6 次
+            </h3>
+            <span className="text-[var(--text-xs)] text-[var(--color-ink-3)]">背 = 3，字 = 2；三枚合计定一爻（6/8 阴，7/9 阳，6/9 为动爻）</span>
+          </div>
+
+          {/* 三枚硬币 */}
+          <div className="flex items-center justify-center gap-[18px] py-[6px]">
+            {(liveCoins ?? [0, 0, 0]).map((c, i) => (
+              <Coin key={i} value={c} flipping={flipping} />
+            ))}
+            {!flipping && liveCoins && (
+              <div className="ml-[14px] text-left">
+                <div className="data-mono text-[1.375rem] font-bold text-[var(--color-primary)]">
+                  {liveCoins.join(" + ")} = {liveCoins[0] + liveCoins[1] + liveCoins[2]}
+                </div>
+                <div className="text-[0.75rem] text-[var(--color-ink-3)]">
+                  {YAO_LABEL[liveCoins[0] + liveCoins[1] + liveCoins[2]] ?? ""}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 六次记录（自下而上成卦） + 摇掷按钮 */}
+          <div className="flex items-center justify-between gap-[var(--space-md)] flex-wrap">
+            <div className="flex flex-col-reverse gap-[2px]" aria-label="六次摇掷记录">
+              {throws.map((t, i) => (
+                <div key={i} className="flex items-center gap-[10px] text-[0.8125rem]">
+                  <span className="text-[var(--color-ink-3)] w-[44px] shrink-0">第{i + 1}次</span>
+                  <span className="data-mono">{t.coins.join("+")} = {t.sum}</span>
+                  <span className="font-mono tracking-[2px]">{yaoSymbol(t.sum === 7 || t.sum === 9, t.sum === 6 || t.sum === 9)}</span>
+                  {i === throws.length - 1 && !busy && <span className="tag">{YAO_LABEL[t.sum]}</span>}
+                </div>
+              ))}
+            </div>
+            {throws.length > 0 && throws.length < 6 && !flipping && (
+              <button type="button" className="btn" onClick={throwOnce}>
+                摇第 {throws.length + 1} 次
+              </button>
+            )}
+            {flipping && <span className="text-[0.8125rem] text-[var(--color-ink-2)]">硬币翻转中…</span>}
+          </div>
+        </section>
+      )}
 
       {err && <div className="alert" role="alert">{err}</div>}
 

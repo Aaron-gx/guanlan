@@ -21,6 +21,7 @@ from sqlmodel import Session, select
 from ..db import engine, get_session
 from ..models import Chart, Person, Reading
 from ..security import require_user
+from ..services import access
 from ..services import ai_gateway as gw
 from ..services import kline
 from ..services.prompt_assets import get_prompt
@@ -30,12 +31,15 @@ router = APIRouter(prefix="/kline", tags=["kline"])
 KLINE_READING_SOURCE = "kline-ai"
 
 
-def _load_bazi_chart(session: Session, chart_id: int) -> Chart:
+def _load_bazi_chart(session: Session, chart_id: int, username: str = "") -> Chart:
+    """加载八字盘并校验当前用户对其档案的访问权（多用户隔离）。"""
     chart = session.get(Chart, chart_id)
     if chart is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "命盘不存在")
     if chart.system != "bazi":
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "人生K线仅支持八字命盘")
+    if username:
+        access.assert_person(session, chart.person_id, username)
     return chart
 
 
@@ -61,7 +65,7 @@ def _latest_kline_reading(session: Session, chart_id: int) -> Reading | None:
 def get_local_kline(
     chart_id: int, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
-    chart = _load_bazi_chart(session, chart_id)
+    chart = _load_bazi_chart(session, chart_id, username)
     timeline = kline.build_life_timeline(chart)
     ai_reading = _latest_kline_reading(session, chart_id)
     return {
@@ -89,7 +93,7 @@ def get_local_kline(
 def get_daily_kline(
     chart_id: int, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
-    chart = _load_bazi_chart(session, chart_id)
+    chart = _load_bazi_chart(session, chart_id, username)
     return kline.generate_daily_kline(chart)
 
 
@@ -100,7 +104,7 @@ def get_yearly_report(
     session: Session = Depends(get_session),
     username: str = Depends(require_user),
 ):
-    chart = _load_bazi_chart(session, chart_id)
+    chart = _load_bazi_chart(session, chart_id, username)
     y = year or datetime.now().year
     return kline.yearly_report(chart, y)
 
@@ -112,7 +116,7 @@ def get_kline_prompt(
     chart_id: int, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
     """生成完整提示词（系统+用户消息），供用户复制到任意外部 AI 使用。"""
-    chart = _load_bazi_chart(session, chart_id)
+    chart = _load_bazi_chart(session, chart_id, username)
     timeline = kline.build_life_timeline(chart)
     prompt = get_prompt("kline_ai")
     payload = kline.build_kline_ai_payload(chart, timeline)
@@ -139,7 +143,7 @@ def import_kline_ai(
     body: KlineImportBody, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
     """无API模式导入：粘贴外部 AI 返回的 JSON → 同一套校验修复管线 → 存档。"""
-    chart = _load_bazi_chart(session, body.chart_id)
+    chart = _load_bazi_chart(session, body.chart_id, username)
     parsed = _lenient_json(body.text)
     if parsed is None or "chartPoints" not in parsed:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "无法解析出 JSON（需包含 chartPoints 字段）：请粘贴 AI 返回的完整 JSON")
@@ -150,7 +154,7 @@ def import_kline_ai(
     if merged["mode"] == "fallback":
         raise HTTPException(
             status.HTTP_400_BAD_REQUEST,
-            f"AI 返回有效年份仅 {merged['ai_count']} 年（不足30），未采信；请确认 AI 按骨架逐年输出",
+            f"AI 返回的年份不足，未能采用；请确认 AI 按提示词逐年输出",
         )
 
     prompt = get_prompt("kline_ai")
@@ -212,7 +216,7 @@ def _summarize(points: list[dict]) -> dict:
     }
 
 
-def _run_kline_ai(chart_id: int, force: bool, emit) -> dict:
+def _run_kline_ai(chart_id: int, force: bool, emit, operator: str = "") -> dict:
     """AI 深批主管线（emit(stage, message) 上报进度）。自管会话，兼容流式响应。"""
     with Session(engine) as session:
         chart = session.get(Chart, chart_id)
@@ -220,6 +224,10 @@ def _run_kline_ai(chart_id: int, force: bool, emit) -> dict:
             return {"__error__": ("not_found", "命盘不存在")}
         if chart.system != "bazi":
             return {"__error__": ("bad_request", "人生K线仅支持八字命盘")}
+        try:
+            access.assert_person(session, chart.person_id, operator)
+        except Exception:  # noqa: BLE001
+            return {"__error__": ("forbidden", "无权访问该命盘")}
 
         if not force:
             cached = _latest_kline_reading(session, chart_id)
@@ -228,16 +236,16 @@ def _run_kline_ai(chart_id: int, force: bool, emit) -> dict:
                 return {"from_cache": True, "reading_id": cached.id, **cached.content}
 
         if not gw.ai_configured(session)["has_key"]:
-            emit("fallback", "未配置 AI，返回本地规则K线")
+            emit("fallback", "未配置 AI：当前展示本地评分结果")
             timeline = kline.build_life_timeline(chart)
             local = kline.generate_yearly(chart, timeline)
             return {
                 "from_cache": False, "mode": "fallback", "reading_id": None,
-                "warnings": ["未配置 AI：当前为本地规则量化结果"],
+                "warnings": ["未配置 AI：当前展示本地评分结果"],
                 **local,
             }
 
-        emit("skeleton", "生成流年骨架（确定性引擎）")
+        emit("skeleton", "正在生成流年数据…")
         timeline = kline.build_life_timeline(chart)
         local = kline.generate_yearly(chart, timeline)
 
@@ -249,19 +257,19 @@ def _run_kline_ai(chart_id: int, force: bool, emit) -> dict:
             chart_id=chart.id, max_tokens=16000, timeout=300,
         )
         if not result["ok"]:
-            emit("fallback", f"AI 调用失败，回退本地规则K线：{result['error'][:80]}")
+            emit("fallback", f"AI 调用失败，当前展示本地评分结果：{result['error'][:80]}")
             return {"from_cache": False, "mode": "fallback", "reading_id": None,
                     "warnings": [result["error"][:200]], **local}
 
-        emit("validate", "校验修复：去重 / 夹取 / OHLC 重导 / 补年")
+        emit("validate", "正在核对 AI 返回结果…")
         content = result["content"]
         merged = kline.merge_ai_points(local["points"], content.get("chartPoints") or [])
 
         warnings: list[str] = []
         if merged["mode"] == "fallback":
-            warnings.append("AI 返回有效年份不足 30，已整体回退本地规则K线")
+            warnings.append("AI 返回的年份覆盖不足，当前展示本地评分结果")
         elif merged["ai_count"] < len(local["points"]):
-            warnings.append(f"AI 覆盖 {merged['ai_count']} 年，其余 {len(local['points']) - merged['ai_count']} 年由本地规则补齐")
+            warnings.append(f"AI 覆盖 {merged['ai_count']} 年，其余年份以本地评分补充")
 
         final = {
             "from_cache": False,
@@ -300,7 +308,7 @@ def kline_ai(
         def emit(stage: str, message: str) -> None:
             events.append((stage, message))
 
-        final = _run_kline_ai(body.chart_id, body.force, emit)
+        final = _run_kline_ai(body.chart_id, body.force, emit, username)
         if "__error__" in final:
             code, message = final["__error__"]
             raise HTTPException(status.HTTP_404_NOT_FOUND if code == "not_found" else status.HTTP_400_BAD_REQUEST, message)
@@ -318,7 +326,7 @@ def kline_ai(
                 q.put(("progress", {"stage": stage, "message": message}))
 
             try:
-                q.put(("__final__", _run_kline_ai(body.chart_id, body.force, emit)))
+                q.put(("__final__", _run_kline_ai(body.chart_id, body.force, emit, username)))
             except Exception as e:  # noqa: BLE001
                 q.put(("__error__", {"code": "internal", "message": str(e)[:200]}))
             finally:
@@ -373,7 +381,7 @@ def _call_with_retry(session, *, mode: str, system: str, user_payload: dict, cha
     return last
 
 
-def _agent_task(chart_id: int, agent: str, emit, results: dict, lock) -> None:
+def _agent_task(chart_id: int, agent: str, emit, results: dict, lock, operator: str = "") -> None:
     """单 Agent 工作线程：独立会话调 AI（限流退避重试），完成即上报。"""
     import threading
 
@@ -382,6 +390,8 @@ def _agent_task(chart_id: int, agent: str, emit, results: dict, lock) -> None:
             chart = session.get(Chart, chart_id)
             if chart is None:
                 raise ValueError("命盘不存在")
+            if operator:
+                access.assert_person(session, chart.person_id, operator)
             now_year = datetime.now().year
             prompt = get_prompt("kline_ai")
 
@@ -460,9 +470,9 @@ def _merge_parallel(local: dict, results: dict, imported: bool = False) -> dict:
 
     warnings = []
     if merged["mode"] == "fallback":
-        warnings.append("K线 Agent 有效点不足 30，已整体回退本地规则K线")
+        warnings.append("AI 返回的年份覆盖不足，当前展示本地评分结果")
     elif merged["ai_count"] < len(local["points"]):
-        warnings.append(f"AI 覆盖 {merged['ai_count']} 年，其余 {len(local['points']) - merged['ai_count']} 年本地补齐")
+        warnings.append(f"AI 覆盖 {merged['ai_count']} 年，其余年份以本地评分补充")
     if not (s and s.get("ok")):
         warnings.append("总评 Agent 未成功，总评退回本地口径")
     if not crypto_deep:
@@ -511,10 +521,11 @@ def kline_ai_parallel(body: KlineParallelBody, username: str = Depends(require_u
                 if chart is None:
                     q.put(("__error__", {"code": "not_found", "message": "命盘不存在"}))
                     return
+                access.assert_person(session, chart.person_id, username)
                 if not gw.ai_configured(session)["has_key"]:
                     local = kline.generate_yearly(chart, kline.build_life_timeline(chart))
                     q.put(("complete", {"from_cache": False, "mode": "fallback", "reading_id": None,
-                                        "warnings": ["未配置 AI：返回本地规则K线"], **local}))
+                                        "warnings": ["未配置 AI：当前展示本地评分结果"], **local}))
                     return
                 if not body.force:
                     cached = _latest_kline_reading(session, body.chart_id)
@@ -522,13 +533,13 @@ def kline_ai_parallel(body: KlineParallelBody, username: str = Depends(require_u
                         q.put(("progress", {"stage": "cache", "message": "已有存档，直接复用"}))
                         q.put(("complete", {"from_cache": True, "reading_id": cached.id, **cached.content}))
                         return
-            q.put(("progress", {"stage": "parallel_start", "message": f"四路 Agent 启动（并发≤2 + 限流退避重试）：{'、'.join(_PARALLEL_AGENTS)}"}))
+            q.put(("progress", {"stage": "parallel_start", "message": f"四路 AI 并行分析已启动…"}))
             results: dict = {}
             lock = threading.Lock()
             from concurrent.futures import ThreadPoolExecutor
 
             with ThreadPoolExecutor(max_workers=2) as pool:  # 供应商限流：最多2路并发
-                futures = [pool.submit(_agent_task, body.chart_id, a, emit, results, lock) for a in _PARALLEL_AGENTS]
+                futures = [pool.submit(_agent_task, body.chart_id, a, emit, results, lock, username) for a in _PARALLEL_AGENTS]
                 for f in futures:
                     f.result()
 

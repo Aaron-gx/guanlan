@@ -8,6 +8,7 @@ from sqlmodel import Session, select
 from ..db import get_session
 from ..models import Chart, Reading
 from ..security import require_user
+from ..services import access
 from ..services.rule_reading import build_rule_reading
 
 router = APIRouter(prefix="/reading", tags=["reading"])
@@ -26,6 +27,7 @@ def create_rule_reading(
     chart = session.get(Chart, body.chart_id)
     if chart is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "命盘不存在")
+    access.assert_person(session, chart.person_id, username)
 
     # 同盘幂等：已有规则报告则直接返回（规则是确定性的，重算无意义）
     existing = session.exec(
@@ -56,4 +58,6 @@ def get_reading(
     r = session.get(Reading, reading_id)
     if r is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "报告不存在")
+    if r.chart_id:
+        access.assert_chart(session, r.chart_id, username)
     return {"id": r.id, "chart_id": r.chart_id, "source": r.source, **r.content}

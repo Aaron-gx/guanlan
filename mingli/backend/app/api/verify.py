@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 from ..db import get_session
 from ..models import Chart, Experience, Person, Prediction, Verification
 from ..security import require_user
+from ..services import access
 
 router = APIRouter(tags=["verify"])
 
@@ -35,6 +36,8 @@ def list_predictions(
             person = session.get(Person, chart.person_id)
         elif p.person_id:
             person = session.get(Person, p.person_id)
+        if person is not None and not access.can_read_person(session, person, username):
+            continue
         verifs = session.exec(
             select(Verification).where(Verification.prediction_id == p.id)  # type: ignore[union-attr]
         ).all()
@@ -72,6 +75,8 @@ def create_prediction(
     session: Session = Depends(get_session),
     username: str = Depends(require_user),
 ):
+    if body.person_id is not None:
+        access.assert_person(session, body.person_id, username)
     if body.person_id is not None and session.get(Person, body.person_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "人物不存在")
     content = {
@@ -98,6 +103,7 @@ class ExperienceBody(BaseModel):
 def add_experience(
     body: ExperienceBody, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
+    access.assert_person(session, body.person_id, username)
     person = session.get(Person, body.person_id)
     if person is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "人物不存在")

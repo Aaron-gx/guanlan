@@ -471,7 +471,7 @@ ${svg.outerHTML}
               <p className="m-0 mb-[8px] text-[0.75rem] text-[var(--ink-light)]">
                 {aiMode === "unified"
                   ? "统一模式：单次调用生成全量100年（稳，约1–3分钟）。"
-                  : "并行模式：前半生/后半生K线 + Web3深读 + 总评四路Agent并发，逐个完成（快，token 消耗略高）。"}
+                  : "并行模式：前半生/后半生K线 + Web3深读 + 总评四路同时分析，逐路完成即显示（更快，消耗略高）。"}
               </p>
 
               {/* 并行 Agent 状态芯片 */}
@@ -835,7 +835,11 @@ ${svg.outerHTML}
               <ul className="m-0 pl-[16px] text-[0.75rem] text-[var(--ink-light)] leading-[1.8]">
                 <li>评分 = 干支与原局、大运作用的确定性量化（基准50 ± 十神/冲合修正），虚岁口径，立春界换年。</li>
                 <li>K线口径 {yearly.policy_version} · 引擎 {data.engine_name} {data.engine_version}。</li>
-                <li>AI 深批经服务端校验修复（OHLC 重导/缺年补齐），外部导入同样走该管线。</li>
+                <li>
+                  <Link href="/privacy" className="no-underline" style={{ color: "var(--brand)" }}>
+                    隐私政策与使用边界 →
+                  </Link>
+                </li>
                 <li>{yearly.note}</li>
               </ul>
             </section>

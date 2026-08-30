@@ -9,6 +9,7 @@ from sqlmodel import Session, select
 from ..db import get_session
 from ..models import CelebrityCase, Chart
 from ..security import require_user
+from ..services import access
 from ..services.cases_seed import seed_celebrities, similarity
 
 router = APIRouter(prefix="/cases", tags=["cases"])
@@ -60,6 +61,7 @@ def similar_cases(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "命盘不存在")
     if chart.system != "bazi":
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "相似度比对仅支持八字命盘")
+    access.assert_person(session, chart.person_id, username)
     my_pillars = chart.chart.get("四柱") or {}
     cases = session.exec(select(CelebrityCase)).all()
     rows = []

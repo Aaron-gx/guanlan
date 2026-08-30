@@ -154,7 +154,38 @@ export default function Nav() {
   const pathname = usePathname();
   const { locale, setLocale, t } = useLocale();
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const [me, setMe] = useState<{ username: string; role: string } | null>(null);
   const hoverCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const userMenuRef = useRef<HTMLDetailsElement>(null);
+  // Hook 必须无条件调用：清理定时器不能放在 /login 提前返回之后（否则跨页时 Hook 顺序变化）
+  useEffect(() => () => clearTimeout(hoverCloseTimer.current), []);
+  // 用户菜单：外部点击 / ESC / 路由变化即收起（<details> 原生只靠再点一次开关）
+  useEffect(() => {
+    function close(e: MouseEvent) {
+      if (userMenuRef.current?.open && !userMenuRef.current.contains(e.target as Node)) {
+        userMenuRef.current.open = false;
+      }
+    }
+    function esc(e: KeyboardEvent) {
+      if (e.key === "Escape" && userMenuRef.current?.open) userMenuRef.current.open = false;
+    }
+    document.addEventListener("click", close);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("click", close);
+      document.removeEventListener("keydown", esc);
+    };
+  }, []);
+  useEffect(() => {
+    if (userMenuRef.current) userMenuRef.current.open = false;
+  }, [pathname]);
+  const closeUserMenu = () => {
+    if (userMenuRef.current) userMenuRef.current.open = false;
+  };
+  useEffect(() => {
+    if (pathname === "/login") return;
+    api.get<{ username: string; role: string }>("/api/auth/me").then(setMe).catch(() => {});
+  }, [pathname]);
   if (pathname === "/login") return null;
 
   function cancelHoverClose() {
@@ -168,7 +199,6 @@ export default function Nav() {
     cancelHoverClose();
     hoverCloseTimer.current = setTimeout(() => setOpenGroup(null), 150);
   }
-  useEffect(() => () => clearTimeout(hoverCloseTimer.current), []);
 
   function logout() {
     api.post("/api/auth/logout", {}).finally(() => {
@@ -182,12 +212,14 @@ export default function Nav() {
       <CloseGroupEffects openGroup={openGroup} setOpenGroup={setOpenGroup} pathname={pathname} />
       <div className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] flex items-center justify-between gap-[var(--space-sm)] py-[13px] md:py-[16px]">
         <Link href="/" className="flex items-center gap-[10px] no-underline shrink-0">
-          <span
-            className="w-[30px] h-[30px] rounded-[3px] bg-[var(--brand)] text-[var(--on-brand)] flex items-center justify-center text-[0.9375rem]"
-            style={{ fontFamily: "var(--font-display)" }}
-          >
-            觀
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo-256.png"
+            alt="观澜"
+            width={30}
+            height={30}
+            className="w-[30px] h-[30px] rounded-[3px] object-contain"
+          />
           <span className="hidden sm:block leading-tight">
             <span
               className="block text-[1.0625rem] font-semibold text-[var(--ink)] tracking-[0.03em]"
@@ -253,6 +285,58 @@ export default function Nav() {
           >
             <span className="ms-icon" style={{ fontSize: 18 }}>search</span>
           </Link>
+          {me && (
+            <details
+              ref={userMenuRef}
+              className="shrink-0 relative"
+              onToggle={(e) => {
+                // 打开用户菜单时收起分组下拉，避免两个浮层叠加
+                if ((e.target as HTMLDetailsElement).open) setOpenGroup(null);
+              }}
+            >
+              <summary
+                className="list-none flex items-center gap-[6px] px-[10px] py-[5px] rounded-full cursor-pointer no-scrollbar"
+                style={{ background: "var(--brand-light)", color: "var(--brand)" }}
+                title="账号信息"
+              >
+                <span
+                  className="w-[22px] h-[22px] rounded-full flex items-center justify-center text-[0.6875rem] font-semibold shrink-0"
+                  style={{ background: "var(--brand)", color: "var(--on-brand)" }}
+                  aria-hidden
+                >
+                  {me.username.slice(0, 1).toUpperCase()}
+                </span>
+                <span className="text-[0.8125rem] hidden sm:inline">{me.username}</span>
+                {me.role === "admin" && (
+                  <span className="text-[0.5625rem] px-[4px] py-[1px] rounded-full hidden sm:inline" style={{ background: "var(--brand)", color: "var(--on-brand)" }}>管理</span>
+                )}
+                <span className="ms-icon" style={{ fontSize: 14 }} aria-hidden>expand_more</span>
+              </summary>
+              <div
+                className="absolute right-0 top-[calc(100%+6px)] z-50 min-w-[170px] rounded-[8px] border border-[var(--border)] shadow-lg overflow-hidden"
+                style={{ background: "var(--panel)" }}
+              >
+                <div className="px-[14px] py-[10px] border-b border-[var(--border-soft)] text-[0.75rem] text-[var(--ink-light)]">
+                  {me.username} · {me.role === "admin" ? "管理员" : "用户"}
+                </div>
+                <Link
+                  href="/settings"
+                  className="flex items-center gap-[8px] px-[14px] py-[9px] text-[0.8125rem] text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]"
+                  onClick={closeUserMenu}
+                >
+                  <span className="ms-icon text-[16px] text-[var(--ink-light)]" aria-hidden>settings</span>
+                  设置
+                </Link>
+                <button
+                  onClick={() => { closeUserMenu(); logout(); }}
+                  className="w-full flex items-center gap-[8px] px-[14px] py-[9px] text-[0.8125rem] text-[var(--ink)] bg-transparent border-none cursor-pointer hover:bg-[var(--brand-light)] text-left"
+                >
+                  <span className="ms-icon text-[16px] text-[var(--ink-light)]" aria-hidden>logout</span>
+                  {t("nav.logout")}
+                </button>
+              </div>
+            </details>
+          )}
           <button
             onClick={() => setLocale(locale === "zh" ? "en" : "zh")}
             aria-label="切换语言 / Switch language"

@@ -21,6 +21,13 @@ const notoSerifSC = Noto_Serif_SC({
 export const metadata: Metadata = {
   title: "观澜 · 命理研究工作台",
   description: "观水有术，必观其澜 —— 个人命理研究工作台",
+  icons: {
+    icon: [
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/logo-256.png", sizes: "256x256", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {

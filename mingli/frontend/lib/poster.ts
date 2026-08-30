@@ -16,6 +16,13 @@ const C = {
 };
 
 export function downloadSharePoster(data: KLineResponse, points: KLinePoint[]) {
+  const logo = new Image();
+  logo.src = "/logo-256.png";
+  logo.onload = () => drawPoster(data, points, logo);
+  logo.onerror = () => drawPoster(data, points, null); // 加载失败退回印章字
+}
+
+function drawPoster(data: KLineResponse, points: KLinePoint[], logo: HTMLImageElement | null) {
   const W = 900;
   const H = 1200;
   const canvas = document.createElement("canvas");
@@ -31,11 +38,21 @@ export function downloadSharePoster(data: KLineResponse, points: KLinePoint[]) {
   // 品牌头
   ctx.fillStyle = C.brand;
   ctx.fillRect(0, 0, W, 150);
+  if (logo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(78, 75, 34, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(logo, 44, 41, 68, 68);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#f4f1e8";
+    ctx.font = "600 44px 'Noto Serif SC', serif";
+    ctx.fillText("觀", 48, 78);
+  }
   ctx.fillStyle = "#f4f1e8";
-  ctx.font = "600 44px 'Noto Serif SC', serif";
-  ctx.fillText("觀", 48, 78);
   ctx.font = "600 34px 'Noto Serif SC', serif";
-  ctx.fillText("观澜 · 人生K线", 118, 76);
+  ctx.fillText("观澜 · 人生K线", 130, 76);
   ctx.font = "16px 'Noto Sans SC', sans-serif";
   ctx.fillStyle = "rgba(244,241,232,0.75)";
   ctx.fillText("命理研究工作台 · 像看股票一样看人生", 118, 108);

@@ -30,6 +30,17 @@ export default function ProfilePage() {
   const [adding, setAdding] = useState(false);
   const [confirmDel, setConfirmDel] = useState<PersonCard | null>(null);
   const [err, setErr] = useState("");
+  // 多用户：当前用户（卡片归属标识用；共享管理集中在「设置 → 亲属共享」）
+  const [me, setMe] = useState<{ username: string; role: string } | null>(null);
+
+  async function setPrimary(p: PersonCard) {
+    try {
+      await api.post(`/api/person/${p.id}/set-primary`, {});
+      load();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "设置失败");
+    }
+  }
 
   async function load() {
     try {
@@ -55,6 +66,7 @@ export default function ProfilePage() {
     } catch (e) {
       setErr(String((e as Error).message ?? e));
     }
+    api.get<{ username: string; role: string }>("/api/auth/me").then(setMe).catch(() => {});
   }
 
   useEffect(() => {
@@ -181,23 +193,33 @@ export default function ProfilePage() {
                     <div className="text-[1.0625rem] font-semibold leading-[1.2] text-[var(--ink)]" style={{ fontFamily: "var(--font-display)" }}>
                       {p.name}
                     </div>
-                    <div className="flex items-center gap-[6px]">
+                    <div className="flex items-center gap-[6px] flex-wrap justify-center">
                       <span className="badge">{p.gender === "male" ? "乾造" : "坤造"}</span>
                       {p.relation && <span className={`badge ${rel}`}>{p.relation === "本人" ? "自己" : p.relation}</span>}
+                      {p.is_primary && (
+                        <span className="badge" style={{ background: "var(--brand)", color: "var(--on-brand)", borderColor: "transparent" }} title="全站默认以此档案计算">
+                          ★ 主档案
+                        </span>
+                      )}
+                      {me && p.owner_username && p.owner_username !== me.username && (
+                        <span className="tag" title={`由 ${p.owner_username} 共享`}>共享 · {p.owner_username}</span>
+                      )}
                     </div>
                   </div>
 
                   {/* 中央舞台：白底 + 大幅 IP 立绘（透明抠图直接融入卡面，视觉中心） */}
                   <div className="relative flex-1 min-h-[216px] flex items-end justify-center pb-[8px] pt-[16px]">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDel(p)}
-                      aria-label="删除档案"
-                      title="删除档案"
-                      className="absolute right-[8px] top-[8px] w-[28px] h-[28px] flex items-center justify-center text-[var(--ink-light)] hover:text-[var(--fire)] bg-[var(--brand-light)] hover:bg-white border-none cursor-pointer rounded-full"
-                    >
-                      <span className="ms-icon" style={{ fontSize: 15 }}>delete</span>
-                    </button>
+                    {p.is_owner !== false && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDel(p)}
+                        aria-label="删除档案"
+                        title="删除档案"
+                        className="absolute right-[8px] top-[8px] w-[28px] h-[28px] flex items-center justify-center text-[var(--ink-light)] hover:text-[var(--fire)] bg-[var(--brand-light)] hover:bg-white border-none cursor-pointer rounded-full"
+                      >
+                        <span className="ms-icon" style={{ fontSize: 15 }}>delete</span>
+                      </button>
+                    )}
 
                     {/* 展台椭圆（脚下，日主五行色 28% 混白） */}
                     <div
@@ -267,7 +289,8 @@ export default function ProfilePage() {
                       )}
                     </div>
 
-                    {/* 双按钮 */}
+
+                    {/* 双按钮 + 主档案设置 */}
                     <div className="flex gap-[8px] pt-[4px]">
                       <Link
                         href={p.latest_chart_id != null ? `/chart/${p.latest_chart_id}` : `/?person=${p.id}`}
@@ -283,6 +306,17 @@ export default function ProfilePage() {
                       >
                         编辑档案
                       </button>
+                      {p.is_owner !== false && !p.is_primary && (
+                        <button
+                          type="button"
+                          onClick={() => setPrimary(p)}
+                          title="设为主档案（本人）：全站默认以此档案计算"
+                          aria-label="设为主档案"
+                          className="w-[38px] h-[38px] rounded-[8px] bg-[var(--panel)] border border-[var(--border)] text-[var(--ink-light)] cursor-pointer hover:text-[var(--brand)] hover:border-[var(--brand)] flex items-center justify-center"
+                        >
+                          <span className="ms-icon" style={{ fontSize: 17 }}>star</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

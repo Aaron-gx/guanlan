@@ -65,6 +65,13 @@ async def me(username: str = Depends(require_user)):
     return {"username": user.username, "role": user.role}
 
 
+@router.get("/usernames")
+def list_usernames(username: str = Depends(require_user), session: Session = Depends(get_session)):
+    """全部用户名（仅用户名，供亲属共享选择；账号管理仍走 /users）。"""
+    users = session.exec(select(User.username).order_by(User.id)).all()  # type: ignore[union-attr]
+    return {"usernames": [u for u in users if u != username]}
+
+
 # ── 用户管理（仅 admin） ─────────────────────────────────
 
 

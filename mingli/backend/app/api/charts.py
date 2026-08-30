@@ -9,6 +9,7 @@ from ..db import get_session
 from ..engines.bazi.adapter import paipan_from_raw
 from ..models import BirthInput, Chart, NormalizedTime, Person
 from ..security import require_user
+from ..services import access
 
 router = APIRouter(prefix="/chart", tags=["chart"])
 
@@ -60,9 +61,7 @@ def create_bazi_chart(
     session: Session = Depends(get_session),
     username: str = Depends(require_user),
 ):
-    person = session.get(Person, body.person_id)
-    if person is None or person.deleted_at is not None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "人物不存在")
+    person = access.assert_person(session, body.person_id, username)
 
     raw = body.model_dump(exclude={"person_id"})
     raw["gender"] = body.gender  # person.gender 仅作默认，以请求为准
@@ -106,9 +105,7 @@ def create_bazi_chart(
 def get_chart(
     chart_id: int, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
-    c = session.get(Chart, chart_id)
-    if c is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "命盘不存在")
+    c = access.assert_chart(session, chart_id, username)
     person = session.get(Person, c.person_id)
     return _chart_public(c, person)
 
@@ -134,9 +131,7 @@ def create_custom_chart(
     """前端引擎体系的盘面入库（紫微：iztro，时间口径仍以后端标准化为准）。"""
     from .. import config as app_config
 
-    person = session.get(Person, body.person_id)
-    if person is None or person.deleted_at is not None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "人物不存在")
+    person = access.assert_person(session, body.person_id, username)
     chart = Chart(
         person_id=person.id,
         system=body.system,
@@ -164,6 +159,7 @@ def list_person_charts(
     session: Session = Depends(get_session),
     username: str = Depends(require_user),
 ):
+    access.assert_person(session, person_id, username)
     charts = session.exec(
         select(Chart).where(Chart.person_id == person_id).order_by(Chart.id.desc())  # type: ignore[union-attr]
     ).all()

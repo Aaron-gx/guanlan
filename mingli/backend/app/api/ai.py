@@ -11,6 +11,7 @@ from sqlmodel import Session, select
 from ..db import get_session
 from ..models import Chart, Person, Prediction, Reading
 from ..security import require_user
+from ..services import access
 from ..services import ai_gateway as gw
 from ..services.liuyao import qigua
 
@@ -56,6 +57,7 @@ def ai_deep_reading(
     chart = session.get(Chart, body.chart_id)
     if chart is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "命盘不存在")
+    access.assert_person(session, chart.person_id, username)
 
     payload = gw.build_deep_payload(chart_row=chart)
     if body.focus:
@@ -105,6 +107,7 @@ def ai_heming(
         c = session.get(Chart, cid)
         if c is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, f"命盘 {cid} 不存在")
+        access.assert_person(session, c.person_id, username)
         charts.append(c)
 
     payload = {
@@ -136,6 +139,7 @@ def ai_ziwei_marriage(
     body: ZiweiPalaceBody, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
     """紫微夫妻宫 AI 分析：取该人物最新一张紫微盘（iztro custom chart）。"""
+    access.assert_person(session, body.person_id, username)
     charts = session.exec(
         select(Chart).where(Chart.person_id == body.person_id, Chart.system == "ziwei").order_by(Chart.id.desc())  # type: ignore[union-attr]
     ).all()
@@ -156,6 +160,7 @@ class LiuyaoBody(BaseModel):
     method: str = "coins"
     question: str = ""
     numbers: list[int] | None = None
+    values: list[int] | None = None  # 现摇硬币模式：六次合计（各 6/7/8/9）
 
 
 @router.post("/liuyao/qigua")
@@ -163,7 +168,7 @@ def liuyao_qigua(
     body: LiuyaoBody, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
     """起卦（确定性）+ AI 解卦（若已配置）。"""
-    gua = qigua(method=body.method, question=body.question, numbers=body.numbers)
+    gua = qigua(method=body.method, question=body.question, numbers=body.numbers, values=body.values)
 
     if not gw.ai_configured(session)["has_key"]:
         gua["interpretation"] = None

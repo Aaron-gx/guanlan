@@ -252,21 +252,26 @@ def _yao_from_value(v: int) -> tuple[int, bool]:
 
 
 def qigua(method: str = "coins", question: str = "", numbers: list[int] | None = None,
-          now: datetime | None = None) -> dict:
-    """起卦。method: coins（摇六次）/ time（当下时间）/ numbers（报两数）。"""
+          now: datetime | None = None, values: list[int] | None = None) -> dict:
+    """起卦。method: coins（摇六次）/ time（当下时间）/ numbers（报两数）/ values（前端现摇硬币的六次合计 6/7/8/9）。"""
     now = (now or datetime.now()).replace(microsecond=0)
     rng = random.Random()
-    if method == "time":
-        seed = f"{now}{question}"
-        rng = random.Random(int(hashlib.sha256(seed.encode()).hexdigest()[:12], 16))
-        source = "时间起卦（含所问之事，同秒同问可复现）"
-    elif method == "numbers" and numbers and len(numbers) >= 2:
-        seed = f"{numbers[0]}-{numbers[1]}-{question}"
-        rng = random.Random(int(hashlib.sha256(seed.encode()).hexdigest()[:12], 16))
-        source = f"数字起卦（{numbers[:2]}）"
+    if method == "values" and values and len(values) == 6 and all(v in (6, 7, 8, 9) for v in values):
+        source = "现摇硬币（六次亲手摇）"
     else:
-        method = "coins"
-        source = "硬币起卦（每次独立随机）"
+        if method == "values":
+            method = "coins"  # 掷值不合法退回随机硬币
+        if method == "time":
+            seed = f"{now}{question}"
+            rng = random.Random(int(hashlib.sha256(seed.encode()).hexdigest()[:12], 16))
+            source = "时间起卦（含所问之事，同秒同问可复现）"
+        elif method == "numbers" and numbers and len(numbers) >= 2:
+            seed = f"{numbers[0]}-{numbers[1]}-{question}"
+            rng = random.Random(int(hashlib.sha256(seed.encode()).hexdigest()[:12], 16))
+            source = f"数字起卦（{numbers[:2]}）"
+        else:
+            method = "coins"
+            source = "硬币起卦（每次独立随机）"
 
     if method == "numbers":
         # 梅花式：上卦=数1 先天卦数，下卦=数2，动爻=(数1+数2-1) mod 6
@@ -281,7 +286,9 @@ def qigua(method: str = "coins", question: str = "", numbers: list[int] | None =
         up = TRIGRAMS[bits[3] + bits[4] * 2 + bits[5] * 4]
         low = TRIGRAMS[bits[0] + bits[1] * 2 + bits[2] * 4]
     else:
-        values = [_coins_once(rng) for _ in range(6)]
+        # coins：随机摇六次；values：用前端现摇的六次合计。装卦口径一致。
+        if method != "values":
+            values = [_coins_once(rng) for _ in range(6)]
         bits, moving = [], []
         for i, v in enumerate(values):
             yang, dong = _yao_from_value(v)

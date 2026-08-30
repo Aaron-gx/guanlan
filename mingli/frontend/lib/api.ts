@@ -62,6 +62,9 @@ export interface Person {
   relation: string;
   note: string;
   birth_profile?: BirthProfile | null;
+  owner_username?: string;
+  is_owner?: boolean;
+  is_primary?: boolean;
   created_at: string;
 }
 

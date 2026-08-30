@@ -10,6 +10,7 @@ from sqlmodel import Session, select
 from ..db import get_session
 from ..models import Chart
 from ..security import require_user
+from ..services import access
 from ..services import ai_gateway as gw
 from ..services import meihua, yinyuan, zeri
 
@@ -106,6 +107,7 @@ def yinyuan_zodiac(body: ZodiacBody, username: str = Depends(require_user)):
 def yinyuan_taohua(
     person_id: int, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
+    access.assert_person(session, person_id, username)
     charts = session.exec(
         select(Chart).where(Chart.person_id == person_id, Chart.system == "bazi").order_by(Chart.id.desc())  # type: ignore[union-attr]
     ).all()

@@ -626,3 +626,14 @@ select.field {
     background: #fff;
   }
 }
+
+
+/* ── 六爻现摇硬币：翻转动效（prefers-reduced-motion 下被全局禁用） ── */
+@keyframes coinFlip {
+  0% { transform: rotateY(0deg) translateY(0); }
+  50% { transform: rotateY(180deg) translateY(-12px); }
+  100% { transform: rotateY(360deg) translateY(0); }
+}
+.coin-3d.is-flipping {
+  animation: coinFlip 0.75s ease-in-out;
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { RuleReading } from "@/lib/api";
 import { ganWx, wxEl } from "./wuxing";
 
@@ -191,7 +192,10 @@ export default function RuleReport({ reading, meta }: { reading: RuleReading; me
       </div>
 
       <div className="disclaimer mt-[30px]">
-        <b>说明</b>：{reading.disclaimer}
+        <b>说明</b>：{reading.disclaimer}{" "}
+        <Link href="/privacy" className="no-underline" style={{ color: "var(--color-primary)" }}>
+          查看全文 →
+        </Link>
       </div>
     </div>
   );

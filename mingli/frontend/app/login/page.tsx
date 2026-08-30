@@ -30,7 +30,9 @@ export default function LoginPage() {
 
   return (
     <div ref={revealRef} className="mx-auto max-w-[380px] pt-[14vh] text-center">
-      <div data-reveal>
+      <div data-reveal className="flex flex-col items-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-256.png" alt="观澜" width={72} height={72} className="w-[72px] h-[72px] object-contain mb-[var(--space-md)]" />
         <h1 className="font-display !text-[var(--text-hero)] font-bold text-[var(--color-primary)] !tracking-[0.3em] !pl-[0.3em] m-0 mb-[var(--space-2xl)]">观澜</h1>
       </div>
 
