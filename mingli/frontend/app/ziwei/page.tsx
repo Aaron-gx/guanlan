@@ -110,6 +110,14 @@ export default function ZiweiPage() {
     advice?: string[];
   } | null>(null);
   const [palaceBusy, setPalaceBusy] = useState(false);
+  const [overallResult, setOverallResult] = useState<{
+    summary?: { core?: string; pattern?: string; tendency?: string };
+    analysis?: { aspect: string; text: string }[];
+    advice?: string[];
+    disclaimer?: string;
+  } | null>(null);
+  const [overallBusy, setOverallBusy] = useState(false);
+  const [overallFocus, setOverallFocus] = useState("");
   const [err, setErr] = useState("");
 
   async function palaceReading() {
@@ -122,6 +130,19 @@ export default function ZiweiPage() {
       setErr(String((e as Error).message ?? e));
     } finally {
       setPalaceBusy(false);
+    }
+  }
+
+  async function overallReading() {
+    if (!pid) return;
+    setOverallBusy(true);
+    setErr("");
+    try {
+      setOverallResult(await api.post<NonNullable<typeof overallResult>>("/api/reading/ziwei", { person_id: pid, focus: overallFocus }));
+    } catch (e) {
+      setErr(String((e as Error).message ?? e));
+    } finally {
+      setOverallBusy(false);
     }
   }
 
@@ -203,7 +224,7 @@ export default function ZiweiPage() {
 
   return (
     <div ref={revealRef}>
-      <main className="w-full max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
+      <main className="w-full max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
         {/* 标题 + 人物切换 */}
         <div className="flex flex-wrap items-center justify-between gap-[var(--space-sm)]" data-reveal>
           <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--color-primary)] m-0">紫微斗数</h1>
@@ -241,15 +262,66 @@ export default function ZiweiPage() {
                 <span className="text-[var(--color-ink-2)]">农历 {info.lunarDate} {info.time}时（{info.timeRange}）</span>
                 <span className="text-[var(--color-ink-2)]">真太阳时口径 {String(base?.input_normalized.true_solar_datetime).slice(0, 16)}</span>
               </div>
-              <div className="flex gap-[var(--space-xs)]">
+              <div className="flex gap-[var(--space-xs)] flex-wrap">
                 <button className="btn btn-ghost !h-9" onClick={save} disabled={saved}>
                   {saved ? "已存档 ✓" : "存入命盘库"}
+                </button>
+                <button className="btn !h-9" onClick={overallReading} disabled={overallBusy || !saved} title={saved ? "" : "先存档后再解读"}>
+                  <span className="ms-icon" style={{ fontSize: 16 }}>{overallBusy ? "hourglass_top" : "auto_awesome"}</span>
+                  {overallBusy ? "全盘解读中…" : "AI 全盘解读"}
                 </button>
                 <button className="btn !h-9" onClick={palaceReading} disabled={palaceBusy || !saved} title={saved ? "" : "先存档后再深读"}>
                   <span className="ms-icon" style={{ fontSize: 16 }}>{palaceBusy ? "hourglass_top" : "favorite"}</span>
                   {palaceBusy ? "深读中…" : "夫妻宫深读"}
                 </button>
               </div>
+            </div>
+
+            {/* AI 全盘解读（白话向） */}
+            <div className="glass-panel p-[var(--space-lg)]" data-reveal>
+              <div className="flex flex-wrap items-center gap-[var(--space-xs)] mb-[var(--space-sm)]">
+                <span className="ms-icon text-[var(--color-primary)]">auto_awesome</span>
+                <h2 className="!text-[var(--text-base)] m-0">AI 全盘解读</h2>
+                <span className="text-[var(--text-xs)] text-[var(--color-ink-3)]">看不懂盘面？让 AI 用白话讲一遍：命宫性格、事业财帛、感情、当前大限</span>
+              </div>
+              {!overallResult && !overallBusy && (
+                <div className="flex flex-wrap gap-[var(--space-sm)] items-center">
+                  <input
+                    className="field flex-1 min-w-[220px] !h-9"
+                    placeholder="想重点看什么？（可选，如：事业方向 / 感情）"
+                    value={overallFocus}
+                    onChange={(e) => setOverallFocus(e.target.value)}
+                  />
+                  <span className="text-[var(--text-xs)] text-[var(--color-ink-3)]">先存档，再点上方「AI 全盘解读」</span>
+                </div>
+              )}
+              {overallBusy && <p className="m-0 text-[var(--text-sm)] text-[var(--color-ink-2)]">解读中（约 1–2 分钟，白话输出）…</p>}
+              {overallResult && (
+                <div className="flex flex-col gap-[var(--space-sm)]">
+                  <p className="m-0 text-[var(--text-base)] font-display font-semibold text-[var(--color-primary)]">{overallResult.summary?.core ?? "—"}</p>
+                  {overallResult.summary && (
+                    <p className="m-0 text-[var(--text-sm)]">{overallResult.summary.pattern} · {overallResult.summary.tendency}</p>
+                  )}
+                  <ul className="m-0 p-0 list-none flex flex-col gap-[var(--space-2xs)]">
+                    {(overallResult.analysis ?? []).map((x, i) => (
+                      <li key={i} className="text-[var(--text-sm)]"><b className="text-[var(--color-primary)]">{x.aspect}</b> — {x.text}</li>
+                    ))}
+                  </ul>
+                  {(overallResult.advice ?? []).length > 0 && (
+                    <ul className="m-0 pl-[var(--space-lg)] text-[var(--text-sm)] flex flex-col gap-[var(--space-2xs)]">
+                      {(overallResult.advice ?? []).map((x, i) => <li key={i}>{x}</li>)}
+                    </ul>
+                  )}
+                  <div className="flex items-center gap-[var(--space-sm)]">
+                    {overallResult.disclaimer && (
+                      <span className="text-[var(--text-xs)] text-[var(--color-ink-3)]">{overallResult.disclaimer}</span>
+                    )}
+                    <button className="btn btn-ghost !h-8 !text-[0.75rem] print:hidden" onClick={() => { setOverallResult(null); setOverallFocus(""); }}>
+                      重新解读
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* 夫妻宫深读结果 */}

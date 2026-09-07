@@ -40,7 +40,7 @@ def zeri_recommend(
     except ValueError:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "start 日期格式应为 YYYY-MM-DD")
     try:
-        return zeri.recommend(event, s, days=min(max(days, 1), 60))
+        return zeri.recommend(event, s, days=min(max(days, 1), 120))
     except ValueError as e:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(e))
 

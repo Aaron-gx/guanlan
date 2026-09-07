@@ -53,38 +53,29 @@ const YAO_LABEL: Record<number, string> = {
   9: "老阳（动爻 ○）",
 };
 
-/** 单枚硬币：翻转中呈旋转动效，落定显示 字(2)/背(3)。 */
-function Coin({ value, flipping }: { value: number; flipping: boolean }) {
-  const face = value === 3 ? "背" : "字";
-  const num = value === 3 ? "3" : "2";
+/** 单枚铜钱：真 3D 翻转（字面 2 / 背面 3）。flipping=抛掷旋转中；settling=刚落定的光晕。 */
+function Coin({ value, flipping, settling, duration }: { value: number; flipping: boolean; settling?: boolean; duration?: number }) {
   const isBack = value === 3;
   return (
-    <div
-      className={`coin-3d${flipping ? " is-flipping" : ""}`}
-      style={{
-        width: 64,
-        height: 64,
-        borderRadius: "50%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        border: "2px solid",
-        borderColor: isBack ? "var(--brand)" : "var(--border)",
-        background: isBack ? "var(--brand-light)" : "var(--panel)",
-        color: isBack ? "var(--brand)" : "var(--ink-light)",
-        boxShadow: "none",
-      }}
-      aria-hidden
-    >
-      {flipping ? (
-        <span className="ms-icon" style={{ fontSize: 26 }}>sync</span>
-      ) : (
-        <>
-          <span style={{ fontFamily: "var(--font-display)", fontSize: 20, lineHeight: 1 }}>{face}</span>
-          <span className="data-mono" style={{ fontSize: 12 }}>={num}</span>
-        </>
-      )}
+    <div className={`coin-3d${flipping ? " is-flipping" : ""}${settling ? " is-settling" : ""}`} aria-hidden>
+      <div
+        className="coin-inner"
+        style={
+          flipping
+            ? { animationDuration: `${duration ?? 0.9}s` }
+            : { transform: `rotateY(${isBack ? 180 : 0}deg)` }
+        }
+      >
+        <div className="coin-face coin-front">
+          <span style={{ fontFamily: "var(--font-display)", fontSize: 20, lineHeight: 1 }}>字</span>
+          <span className="data-mono" style={{ fontSize: 11, opacity: 0.75 }}>=2</span>
+        </div>
+        <div className="coin-face coin-back">
+          <span style={{ fontFamily: "var(--font-display)", fontSize: 20, lineHeight: 1 }}>背</span>
+          <span className="data-mono" style={{ fontSize: 11, opacity: 0.75 }}>=3</span>
+        </div>
+      </div>
+      <div className="coin-halo" />
     </div>
   );
 }
@@ -98,11 +89,13 @@ export default function LiuyaoPage() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
+  const [reinterpretBusy, setReinterpretBusy] = useState(false);
 
-  // 现摇硬币：六次投掷（每次三枚：背=3 / 字=2），全部完成后再装卦
+  // 现摇硬币：六次投掷（每次三枚：背=3 / 字=2），三枚逐枚落定后记录，全部完成后再装卦
   const [throws, setThrows] = useState<{ coins: number[]; sum: number }[]>([]);
   const [flipping, setFlipping] = useState(false);
   const [liveCoins, setLiveCoins] = useState<number[] | null>(null); // 本次翻转中→揭晓的三枚
+  const [settled, setSettled] = useState(0); // 已落定枚数（0~3，逐枚 +1 制造节奏）
 
   function randomCoin(): number {
     // 背=3 / 字=2 各半（非加密场景，等概率即可）
@@ -113,12 +106,19 @@ export default function LiuyaoPage() {
     if (flipping || throws.length >= 6) return;
     setFlipping(true);
     setLiveCoins(null);
+    setSettled(0);
     const coins = [randomCoin(), randomCoin(), randomCoin()];
     window.setTimeout(() => {
       setLiveCoins(coins);
-      setThrows((t) => [...t, { coins, sum: coins[0] + coins[1] + coins[2] }]);
       setFlipping(false);
-    }, 750);
+      // 三枚逐枚落定（间隔 150ms），全部落定后记入记录
+      window.setTimeout(() => setSettled(1), 150);
+      window.setTimeout(() => setSettled(2), 300);
+      window.setTimeout(() => {
+        setSettled(3);
+        setThrows((t) => [...t, { coins, sum: coins[0] + coins[1] + coins[2] }]);
+      }, 450);
+    }, 900);
   }
 
   async function cast(e: FormEvent) {
@@ -150,6 +150,26 @@ export default function LiuyaoPage() {
     }
   }
 
+  // 重新解卦：卦象不变，只重试 AI 解读（失败重试入口）
+  async function reinterpret() {
+    if (!gua?.装卦) return;
+    setReinterpretBusy(true);
+    setErr("");
+    try {
+      const r = await api.post<{ interpretation: Gua["interpretation"] }>("/api/liuyao/reinterpret", {
+        question: gua.question,
+        source: gua.source,
+        cast_at: gua.cast_at,
+        zhuanggua: gua.装卦,
+      });
+      setGua({ ...gua, interpretation: r.interpretation, note_interpretation: "" });
+    } catch (e2) {
+      setErr(e2 instanceof ApiError ? e2.message : String(e2));
+    } finally {
+      setReinterpretBusy(false);
+    }
+  }
+
   // 六次摇完 → 自动装卦
   useEffect(() => {
     if (throws.length === 6 && !flipping && !gua && !busy) {
@@ -162,7 +182,7 @@ export default function LiuyaoPage() {
   const ys = zg?.用神;
 
   return (
-    <main className="w-full max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
+    <main className="w-full max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
       <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--color-primary)] m-0">六爻</h1>
 
       {/* 起卦表单：横向一行 */}
@@ -207,12 +227,18 @@ export default function LiuyaoPage() {
             <span className="text-[var(--text-xs)] text-[var(--color-ink-3)]">背 = 3，字 = 2；三枚合计定一爻（6/8 阴，7/9 阳，6/9 为动爻）</span>
           </div>
 
-          {/* 三枚硬币 */}
+          {/* 三枚铜钱：抛掷旋转 → 逐枚落定 */}
           <div className="flex items-center justify-center gap-[18px] py-[6px]">
-            {(liveCoins ?? [0, 0, 0]).map((c, i) => (
-              <Coin key={i} value={c} flipping={flipping} />
+            {(liveCoins ?? [2, 2, 2]).map((c, i) => (
+              <Coin
+                key={i}
+                value={c}
+                flipping={flipping}
+                settling={!flipping && liveCoins != null && settled >= i + 1}
+                duration={0.8 + i * 0.12}
+              />
             ))}
-            {!flipping && liveCoins && (
+            {!flipping && liveCoins && settled === 3 && (
               <div className="ml-[14px] text-left">
                 <div className="data-mono text-[1.375rem] font-bold text-[var(--color-primary)]">
                   {liveCoins.join(" + ")} = {liveCoins[0] + liveCoins[1] + liveCoins[2]}
@@ -431,6 +457,14 @@ export default function LiuyaoPage() {
             <div className="alert">
               {gua.note_interpretation}
               <p className="m-0 mt-[var(--space-xs)] text-[var(--text-sm)]">{gua.note}</p>
+              <button
+                type="button"
+                className="btn btn-ghost !h-8 !text-[0.8125rem] mt-[var(--space-xs)] print:hidden"
+                disabled={reinterpretBusy}
+                onClick={reinterpret}
+              >
+                {reinterpretBusy ? "重新解卦中…" : "重新解卦（卦象不变）"}
+              </button>
             </div>
           )}
         </>

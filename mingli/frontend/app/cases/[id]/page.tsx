@@ -109,14 +109,14 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
 
   if (err) {
     return (
-      <main className="max-w-[1180px] mx-auto px-[var(--space-md)] pt-[32px]">
+      <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] pt-[32px]">
         <div className="alert" role="alert">{err}</div>
         <Link href="/cases" className="no-underline text-[0.875rem]" style={{ color: "var(--brand)" }}>← 返回案例库</Link>
       </main>
     );
   }
   if (!item) {
-    return <main className="max-w-[1180px] mx-auto px-[var(--space-md)] pt-[32px] text-[0.875rem] text-[var(--ink-light)]">案例读取中…</main>;
+    return <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] pt-[32px] text-[0.875rem] text-[var(--ink-light)]">案例读取中…</main>;
   }
 
   const pillars = item.four_pillars ?? {};
@@ -125,7 +125,7 @@ export default function CaseDetailPage({ params }: { params: Promise<{ id: strin
   const ks = item.kline_summary;
 
   return (
-    <main className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
+    <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
       <Link href="/cases" className="no-underline text-[0.8125rem]" style={{ color: "var(--brand)" }}>← 案例库</Link>
 
       <div className="flex flex-wrap items-end justify-between gap-[10px] mt-[10px] mb-[18px]">

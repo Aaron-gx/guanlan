@@ -61,7 +61,7 @@ export default function ChartPage({ params }: { params: Promise<{ id: string }> 
 
   if (error) {
     return (
-      <main className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-2xl)]">
+      <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-2xl)]">
         <div className="alert" role="alert">
           读取命盘失败：{error}
           <Link href="/" className="block mt-[var(--space-xs)] underline">← 返回</Link>
@@ -72,7 +72,7 @@ export default function ChartPage({ params }: { params: Promise<{ id: string }> 
 
   if (!chart || !reading) {
     return (
-      <main className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-2xl)]">
+      <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-2xl)]">
         <p className="text-[0.875rem] text-[var(--ink-light)]">排盘读取中…</p>
       </main>
     );
@@ -91,7 +91,7 @@ export default function ChartPage({ params }: { params: Promise<{ id: string }> 
 
   return (
     <div ref={scrollRef}>
-      <main className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
+      <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
         {/* ── 工作台头（demo .wb-top） ─────────────── */}
         <header ref={heroRef} className="flex justify-between items-start mb-[20px] flex-wrap gap-[12px]">
           <div>
@@ -108,7 +108,7 @@ export default function ChartPage({ params }: { params: Promise<{ id: string }> 
               {ai && <span className="badge badge-ai">深读 · 不确定度 {ai.uncertainty ?? "—"}</span>}
             </div>
           </div>
-          <div className="flex gap-[8px] print:hidden">
+          <div className="flex flex-wrap gap-[8px] print:hidden">
             <Link href={`/kline?chart_id=${chart.id}`} className="btn btn-ghost !h-[36px] !text-[0.84375rem] no-underline" style={{ lineHeight: "36px" }}>
               人生K线 →
             </Link>

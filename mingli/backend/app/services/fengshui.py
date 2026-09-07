@@ -139,6 +139,11 @@ def luantou_analysis(samples: list[dict]) -> dict:
         "terrain": terrain,
         "form": form,
         "conclusion": f"峦头粗筛：{terrain}；{form}。理气（飞星）另需坐向与建造年运。",
+        "samples": [
+            {"lng": round(s["lng"], 5), "lat": round(s["lat"], 5), "elevation": s["elevation"]}
+            for s in samples
+        ],
+        "data_source": "OpenTopodata · SRTM 90m 公开高程数据（后端实时采样，非预设值）",
         "confidence": "coarse-filter",
         "disclaimer": "基于公开高程数据的自动粗筛，不可替代实地堪舆；不构成置业决策依据。",
     }

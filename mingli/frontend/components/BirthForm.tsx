@@ -34,6 +34,7 @@ export default function BirthForm({
   const [minute, setMinute] = useState(0);
   const [province, setProvince] = useState("");
   const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
   const [manualLon, setManualLon] = useState(false);
   const [longitude, setLongitude] = useState<number | "">("");
   const [useTrueSolar, setUseTrueSolar] = useState(true);
@@ -43,6 +44,11 @@ export default function BirthForm({
   const cities = useMemo(
     () => provinces.find((p) => p.name === province)?.cities ?? [],
     [provinces, province]
+  );
+
+  const districts = useMemo(
+    () => cities.find((c) => c.name === city)?.districts ?? [],
+    [cities, city]
   );
 
   const selected = useMemo(
@@ -60,11 +66,14 @@ export default function BirthForm({
     setIsLeap(!!profile.is_leap_month);
     setManualLon(false);
     const lon = profile.longitude;
-    setUseTrueSolar(lon != null);
-    setLongitude(lon ?? "");
-    const [prov, city = ""] = (profile.birth_place ?? "").split(" ");
+    // 经度 0 视为无效占位（个别新区县无坐标数据），回退为「未开启真太阳时」
+    const lonValid = lon != null && lon > 0;
+    setUseTrueSolar(lonValid);
+    setLongitude(lonValid ? lon : "");
+    const [prov, city2 = "", dist = ""] = (profile.birth_place ?? "").split(" ");
     setProvince(provinces.some((x) => x.name === prov) ? prov : "");
-    setCity(city);
+    setCity(city2);
+    setDistrict(dist);
   }
 
   function applyPerson(p: Person) {
@@ -92,17 +101,32 @@ export default function BirthForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preselectId, persons]);
 
+  /** 自动带出经度：仅当地点有有效坐标（>0）时写入，0 为数据源占位（无坐标），回退空值防误用。 */
+  const lonOf = (found?: { longitude: number }) => (found && found.longitude > 0 ? found.longitude : "");
+
   function pickProvince(p: string) {
     setProvince(p);
     setCity("");
+    setDistrict("");
     const first = provinces.find((x) => x.name === p)?.cities?.[0];
-    if (first && useTrueSolar && !manualLon) setLongitude(first.longitude);
+    if (useTrueSolar && !manualLon) setLongitude(lonOf(first));
   }
 
   function pickCity(c: string) {
     setCity(c);
+    setDistrict("");
     const found = cities.find((x) => x.name === c);
-    if (found && useTrueSolar && !manualLon) setLongitude(found.longitude);
+    if (useTrueSolar && !manualLon) setLongitude(lonOf(found));
+  }
+
+  function pickDistrict(d: string) {
+    setDistrict(d);
+    const found = districts.find((x) => x.name === d);
+    if (useTrueSolar && !manualLon) {
+      // 个别新区县无坐标（0 占位）：回退到所属市经度，而非置空
+      const fallback = cities.find((x) => x.name === city);
+      setLongitude(lonOf(found) || lonOf(fallback));
+    }
   }
 
   async function onSubmit(e: FormEvent) {
@@ -129,7 +153,7 @@ export default function BirthForm({
         minute,
         is_leap_month: calendarType === "lunar" && isLeap,
         longitude: useTrueSolar && longitude !== "" ? Number(longitude) : null,
-        birth_place: city ? `${province} ${city}` : "",
+        birth_place: city ? `${province} ${city}${district ? ` ${district}` : ""}` : "",
         gender,
       });
       router.push(`/chart/${chart.id}`);
@@ -147,7 +171,7 @@ export default function BirthForm({
   const locked = selectedId != null;
 
   return (
-    <form onSubmit={onSubmit} className="panel p-[24px] block">
+    <form onSubmit={onSubmit} className="panel p-[16px] sm:p-[24px] block">
       <h3 className="!text-[0.9375rem] mb-[18px]">新建人物档案</h3>
 
       {/* 档案选择（复用已有档案） */}
@@ -229,10 +253,10 @@ export default function BirthForm({
         </div>
       </div>
 
-      {/* 出生日期时间（每框带单位小标，年框加宽防截断） */}
+      {/* 出生日期时间（每框带单位小标；手机窄屏自动换行，年框加宽防截断） */}
       <div className={fRow}>
         <label className={fLabel}>出生日期 · 时间（按{calendarType === "solar" ? "公历" : "农历"}填写）</label>
-        <div className="grid grid-cols-[1.5fr_1fr_1fr_1fr_1fr] gap-[6px]">
+        <div className="flex flex-wrap gap-[6px]">
           {([
             ["年", year, (v: number) => setYear(v), 1900, 2100],
             ["月", month, (v: number) => setMonth(v), 1, 12],
@@ -240,7 +264,7 @@ export default function BirthForm({
             ["时", hour, (v: number) => setHour(v), 0, 23],
             ["分", minute, (v: number) => setMinute(v), 0, 59],
           ] as const).map(([unit, val, set, min, max]) => (
-            <div key={unit}>
+            <div key={unit} className={unit === "年" ? "flex-[1.4_1_64px]" : "flex-[1_1_50px]"}>
               <input
                 type="number" min={min} max={max}
                 className={numField}
@@ -254,23 +278,34 @@ export default function BirthForm({
         </div>
       </div>
 
-      {/* 出生地 */}
+      {/* 出生地：省 → 市 → 区县（可选，区县带更精确的经度；手机竖排、平板起三列） */}
       <div className={fRow}>
         <label className={fLabel}>出生地</label>
-        <div className="flex gap-[10px]">
-          <select className="field w-1/2" value={province} onChange={(e) => pickProvince(e.target.value)}>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-[8px]">
+          <select className="field" value={province} onChange={(e) => pickProvince(e.target.value)}>
             <option value="">选择省份</option>
             {provinces.map((p) => (
               <option key={p.name} value={p.name}>{p.name}</option>
             ))}
           </select>
-          <select className="field w-1/2" value={city} onChange={(e) => pickCity(e.target.value)} disabled={!province}>
-            <option value="">选择城市</option>
+          <select className="field" value={city} onChange={(e) => pickCity(e.target.value)} disabled={!province}>
+            <option value="">城市</option>
             {cities.map((c) => (
               <option key={c.name} value={c.name}>{c.name}</option>
             ))}
           </select>
+          <select className="field" value={district} onChange={(e) => pickDistrict(e.target.value)} disabled={!city || districts.length === 0}>
+            <option value="">{districts.length ? "区/县（可选）" : "（无区县数据）"}</option>
+            {districts.map((d) => (
+              <option key={d.name} value={d.name}>{d.name}</option>
+            ))}
+          </select>
         </div>
+        {city && districts.length > 0 && (
+          <p className="m-0 mt-[6px] text-[0.75rem] text-[var(--ink-light)]">
+            选到区/县后经度按县府所在地取值（比市级更精确）；出生时间贴近整点或时辰交界时建议选到县。
+          </p>
+        )}
       </div>
 
       {/* 经度 + 时区（只读展示） */}

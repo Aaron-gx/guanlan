@@ -30,6 +30,7 @@ YUEYUAN_SYSTEM = get_prompt("deep_bazi").body
 HEMING_SYSTEM = get_prompt("heming").body
 LIUYAO_SYSTEM = get_prompt("liuyao").body
 ZIWEI_MARRIAGE_SYSTEM = get_prompt("ziwei_marriage").body
+ZIWEI_OVERALL_SYSTEM = get_prompt("ziwei_overall").body
 
 
 def get_setting(session: Session, key: str, default: str = "") -> str:
@@ -68,8 +69,13 @@ def call_ai(
     chart_id: int | None = None,
     max_tokens: int | None = None,
     timeout: int = 120,
+    force_json: bool = False,
 ) -> dict:
-    """调用云端 LLM（OpenAI 兼容 /chat/completions）。返回 {ok, content|error, log_id}。"""
+    """调用云端 LLM（OpenAI 兼容 /chat/completions）。返回 {ok, content|error, log_id}。
+
+    force_json=True 用于首次解析失败后的重试：请求 response_format=json_object，
+    并在用户消息尾部追加「只输出 JSON」的硬约束，约束小模型不复述输入。
+    """
     base_url = get_setting(session, "ai_base_url", "https://api.openai.com/v1").rstrip("/")
     model = get_setting(session, "ai_model", "")
     api_key = get_setting(session, "ai_api_key", "")
@@ -80,6 +86,8 @@ def call_ai(
         }
 
     user_text = json.dumps(user_payload, ensure_ascii=False)
+    if force_json:
+        user_text += "\n\n（硬性要求：你的回复必须是且仅是一个 JSON 对象。不要复述输入数据，不要解释，直接以 { 开始输出。）"
     body = {
         "model": model,
         "messages": [
@@ -88,6 +96,8 @@ def call_ai(
         ],
         "temperature": 0.4,
     }
+    if force_json:
+        body["response_format"] = {"type": "json_object"}
     if max_tokens:
         body["max_tokens"] = max_tokens
     started = time.time()

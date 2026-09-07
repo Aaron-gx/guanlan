@@ -67,7 +67,7 @@ export default function HomePage() {
 
   return (
     <div ref={revealRef}>
-      <main className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
+      <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
         {/* ── Hero（demo .mls-hero） ─────────────────── */}
         <div className="flex justify-between items-end mb-[28px] gap-[20px] flex-wrap">
           <h1 className="!text-[1.625rem]" data-reveal>我的命盘</h1>

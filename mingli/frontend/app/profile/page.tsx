@@ -145,7 +145,7 @@ export default function ProfilePage() {
 
   return (
     <div ref={revealRef}>
-      <main className="w-full max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-xl)]">
+      <main className="w-full max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-xl)]">
         {/* 页头 */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-[var(--space-md)]" data-reveal>
           <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--color-primary)] m-0">个人档案</h1>

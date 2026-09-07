@@ -92,7 +92,7 @@ export default function VerifyPage() {
 
   return (
     <div ref={revealRef}>
-      <main className="w-full max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
+      <main className="w-full max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
         {/* 页头 + 人物选择 + 统计 */}
         <div className="flex flex-wrap items-center justify-between gap-[var(--space-md)]" data-reveal>
           <div className="flex flex-wrap items-center gap-[var(--space-md)]">

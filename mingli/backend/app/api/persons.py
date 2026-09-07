@@ -103,11 +103,17 @@ def list_persons(session: Session = Depends(get_session), username: str = Depend
 def set_primary_person(
     person_id: int, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
-    """设置主档案（本人）：全站默认以此档案计算（仅档案主人可设置）。"""
+    """设置主档案（本人）：全站默认以此档案计算（仅档案主人可设置；重复设置幂等）。"""
     from ..models import Setting
 
     access.assert_person(session, person_id, username, manage=True)
-    session.add(Setting(key=f"primary_person:{username}", value=str(person_id)))
+    key = f"primary_person:{username}"
+    existing = session.get(Setting, key)
+    if existing:
+        existing.value = str(person_id)
+        session.add(existing)
+    else:
+        session.add(Setting(key=key, value=str(person_id)))
     session.commit()
     return {"ok": True, "person_id": person_id}
 

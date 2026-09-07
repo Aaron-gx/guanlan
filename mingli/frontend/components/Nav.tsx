@@ -210,7 +210,9 @@ export default function Nav() {
     <header className="sticky top-0 z-50 print:hidden bg-[var(--bg)] border-b border-[var(--border)]">
       {/* 关闭下拉：外部点击（非分组按钮）/ESC/滚动/路由变化 */}
       <CloseGroupEffects openGroup={openGroup} setOpenGroup={setOpenGroup} pathname={pathname} />
-      <div className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] flex items-center justify-between gap-[var(--space-sm)] py-[13px] md:py-[16px]">
+      {/* 手机（<640px）两行式：第一行 品牌+功能图标，第二行 Tab 通栏横滑；
+          sm+ 恢复单行（品牌 | Tab | 图标）。contents 让图标与 Tab 在手机端平铺进换行布局。 */}
+      <div className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] flex items-center justify-between gap-[var(--space-sm)] py-[13px] md:py-[16px] max-sm:flex-wrap max-sm:gap-y-[8px]">
         <Link href="/" className="flex items-center gap-[10px] no-underline shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -220,23 +222,23 @@ export default function Nav() {
             height={30}
             className="w-[30px] h-[30px] rounded-[3px] object-contain"
           />
-          <span className="hidden sm:block leading-tight">
+          <span className="leading-tight">
             <span
               className="block text-[1.0625rem] font-semibold text-[var(--ink)] tracking-[0.03em]"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {t("app.name")}
             </span>
-            <span className="block text-[0.75rem] text-[var(--ink-light)] tracking-[1px] mt-[1px]">
+            <span className="hidden sm:block text-[0.75rem] text-[var(--ink-light)] tracking-[1px] mt-[1px]">
               {t("app.subtitle")}
             </span>
           </span>
         </Link>
 
-        <div className="flex items-center gap-[var(--space-sm)] min-w-0">
+        <div className="flex items-center gap-[var(--space-sm)] min-w-0 max-sm:contents">
           <nav
             aria-label="主导航"
-            className="flex items-center gap-[2px] bg-[var(--brand-light)] p-[3px] rounded-[8px] overflow-x-auto no-scrollbar"
+            className="flex items-center gap-[2px] bg-[var(--brand-light)] p-[3px] rounded-[8px] overflow-x-auto no-scrollbar max-sm:order-3 max-sm:w-full max-sm:-mr-[var(--space-md)] max-sm:pr-[var(--space-md)]"
           >
             {PLAIN_TABS.map((tab) => {
               const active = tabActive(pathname, tab.href);
@@ -281,7 +283,7 @@ export default function Nav() {
             href="/search"
             aria-label={t("nav.search")}
             title={t("nav.search")}
-            className="shrink-0 p-2 text-[var(--ink-light)] hover:text-[var(--brand)]"
+            className="shrink-0 p-2 text-[var(--ink-light)] hover:text-[var(--brand)] max-sm:ml-auto"
           >
             <span className="ms-icon" style={{ fontSize: 18 }}>search</span>
           </Link>
@@ -349,7 +351,7 @@ export default function Nav() {
             onClick={logout}
             aria-label={t("nav.logout")}
             title={t("nav.logout")}
-            className="shrink-0 p-2 bg-transparent border-none cursor-pointer text-[var(--ink-light)] hover:text-[var(--brand)]"
+            className="shrink-0 p-2 bg-transparent border-none cursor-pointer text-[var(--ink-light)] hover:text-[var(--brand)] max-sm:hidden"
           >
             <span className="ms-icon" style={{ fontSize: 18 }}>logout</span>
           </button>

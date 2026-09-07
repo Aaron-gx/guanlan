@@ -98,8 +98,8 @@ export default function UserAdmin({ meName }: { meName: string }) {
         <span className="badge ml-auto">{users.length} 个账号</span>
       </div>
 
-      {/* 新增 */}
-      <form onSubmit={add} className="grid grid-cols-[1fr_1fr_auto_auto] gap-[var(--space-sm)] items-end">
+      {/* 新增（手机竖排，平板起一行四列） */}
+      <form onSubmit={add} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-[var(--space-sm)] items-end">
         <label className="block">
           <span className={labelCls}>用户名</span>
           <input className="field" value={nuName} onChange={(e) => setNuName(e.target.value)}

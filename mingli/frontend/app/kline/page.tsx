@@ -264,7 +264,7 @@ ${svg.outerHTML}
 
   if (!err && !data && chartId == null && persons.length === 0) {
     return (
-      <main className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
+      <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
         <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--ink)] m-0 mb-[16px]">人生K线</h1>
         <div className="alert">还没有人物档案——先回首页排一张八字盘，这里会生成人生运势K线。</div>
       </main>
@@ -272,7 +272,7 @@ ${svg.outerHTML}
   }
 
   return (
-    <main className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
+    <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
       {/* 头行 */}
       <div className="flex flex-wrap items-end justify-between gap-[10px] mb-[18px]">
         <div>
@@ -285,7 +285,7 @@ ${svg.outerHTML}
             </p>
           )}
         </div>
-        <div className="flex items-center gap-[8px] print:hidden">
+        <div className="flex flex-wrap items-center gap-[8px] print:hidden">
           {showTable ? (
             <button className="badge cursor-pointer" onClick={() => setShowTable(false)}>{t("kline.table")}</button>
           ) : (
@@ -304,6 +304,26 @@ ${svg.outerHTML}
 
       {err && (
         <div className="alert" role="alert">{err}（先去「排盘」建一张八字盘）</div>
+      )}
+
+      {/* 加载骨架：后端确定性推算约 1–2 秒，占位避免整页空白 */}
+      {!data && !err && (
+        <div className="flex flex-col gap-[20px]" role="status" aria-label="K线推算中">
+          <div className="panel p-[18px_20px] flex flex-col gap-[12px]">
+            <div className="skeleton h-[14px] w-[120px]" />
+            <div className="skeleton h-[240px] w-full" style={{ borderRadius: 8 }} />
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-[8px]">
+              {[0, 1, 2, 3].map((i) => <div key={i} className="skeleton h-[56px]" />)}
+            </div>
+          </div>
+          <div className="panel p-[18px_20px] flex flex-col gap-[10px]">
+            <div className="skeleton h-[14px] w-[160px]" />
+            <div className="skeleton h-[72px] w-full" />
+          </div>
+          <p className="m-0 text-[0.8125rem] text-[var(--ink-light)]">
+            正在按流年干支与大运推算 100 年评分（确定性计算，无随机数）…
+          </p>
+        </div>
       )}
 
       {data && yearly && (
@@ -659,7 +679,7 @@ ${svg.outerHTML}
                   ))}
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-[8px] mt-[10px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-[8px] mt-[10px]">
                 <div className="rounded-[6px] border border-[var(--border)] px-[12px] py-[8px]">
                   <div className="text-[0.6875rem] text-[var(--ink-light)] mb-[4px]">较佳流月</div>
                   {data.monthly.best_months.map((b) => (
@@ -690,7 +710,7 @@ ${svg.outerHTML}
               {dailyKline ? (
                 <>
                   <KLineChart points={dailyKline.points} kind="daily" height={220} />
-                  <div className="grid grid-cols-2 gap-[8px] mt-[10px]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-[8px] mt-[10px]">
                     <div className="rounded-[6px] border border-[var(--border)] px-[12px] py-[8px]">
                       <div className="text-[0.6875rem] text-[var(--ink-light)] mb-[4px]">较佳流日</div>
                       {dailyKline.best_days.map((b) => (
@@ -852,7 +872,7 @@ ${svg.outerHTML}
 
 export default function KlinePage() {
   return (
-    <Suspense fallback={<main className="max-w-[1180px] mx-auto px-[var(--space-md)] pt-[32px] text-[0.875rem] text-[var(--ink-light)]">K线读取中…</main>}>
+    <Suspense fallback={<main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] pt-[32px] text-[0.875rem] text-[var(--ink-light)]">K线读取中…</main>}>
       <KlineInner />
     </Suspense>
   );

@@ -10,6 +10,8 @@ interface Luantou {
   center: { lat: number; lng: number };
   elevation_min: number; elevation_max: number; relief: number;
   terrain: string; form: string; conclusion: string; disclaimer: string;
+  samples?: { lng: number; lat: number; elevation: number }[];
+  data_source?: string;
   error?: string;
 }
 interface Feixing {
@@ -153,7 +155,7 @@ export default function FengshuiPage() {
   }
 
   return (
-    <main className="w-full max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
+    <main className="w-full max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
       <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--color-primary)] m-0">风水</h1>
 
       {/* 峦头：地图 + 结果双栏 */}
@@ -197,6 +199,36 @@ export default function FengshuiPage() {
                   {savedMsg ? savedMsg : "存入档案"}
                 </button>
               </div>
+              {/* 原始采样数据：证明结果是真算的，可逐点核对 */}
+              {luantou.samples && luantou.samples.length > 0 && (
+                <details className="text-[var(--text-xs)]">
+                  <summary className="cursor-pointer text-[var(--color-ink-3)]">
+                    原始高程采样（{luantou.samples.length} 点 · {luantou.data_source ?? "SRTM 公开高程"}）
+                  </summary>
+                  <div className="mt-[var(--space-2xs)] max-h-[160px] overflow-auto rounded-[6px] border border-[var(--border-soft)]">
+                    <table className="w-full text-[var(--text-xs)]" style={{ borderCollapse: "collapse" }}>
+                      <thead>
+                        <tr style={{ background: "var(--color-surface-2)" }}>
+                          <th className="px-[8px] py-[4px] text-left font-normal">#</th>
+                          <th className="px-[8px] py-[4px] text-left font-normal">纬度</th>
+                          <th className="px-[8px] py-[4px] text-left font-normal">经度</th>
+                          <th className="px-[8px] py-[4px] text-right font-normal">高程（米）</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {luantou.samples.map((s, i) => (
+                          <tr key={i} style={{ borderBottom: "1px solid var(--border-soft)" }}>
+                            <td className="px-[8px] py-[3px] data-mono">{i + 1}</td>
+                            <td className="px-[8px] py-[3px] data-mono">{s.lat}</td>
+                            <td className="px-[8px] py-[3px] data-mono">{s.lng}</td>
+                            <td className="px-[8px] py-[3px] data-mono text-right">{s.elevation}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              )}
               <p className="m-0 text-[var(--text-xs)] text-[var(--color-ink-3)]">{luantou.disclaimer}</p>
             </>
           ) : (

@@ -85,7 +85,7 @@ export default function DailyPage() {
 
   return (
     <div ref={revealRef}>
-      <main className="w-full max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
+      <main className="w-full max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
         {/* 头行：标题 + 人物切换 */}
         <div className="flex flex-wrap items-center justify-between gap-[var(--space-sm)]" data-reveal>
           <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--color-primary)] m-0">{t("daily.title")}</h1>

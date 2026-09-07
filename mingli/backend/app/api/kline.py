@@ -61,12 +61,35 @@ def _latest_kline_reading(session: Session, chart_id: int) -> Reading | None:
 
 # ── 本地确定性K线 ──────────────────────────────────────
 
+# 当日缓存：yearly/monthly/daily_score/crypto_local 均为确定性数据且仅随「当天」变化，
+# 同一进程内按 chart_id 缓存（带日期戳），重复打开页面不再重算约 200 次历法推步。
+_KLINE_CACHE: dict[int, tuple[str, dict]] = {}
+_KLINE_CACHE_MAX = 64
+
+
+def _cached_local_kline(chart: Chart) -> dict:
+    today = datetime.now().date().isoformat()
+    hit = _KLINE_CACHE.get(chart.id)
+    if hit and hit[0] == today:
+        return hit[1]
+    timeline = kline.build_life_timeline(chart)
+    out = {
+        "yearly": kline.generate_yearly(chart, timeline),
+        "monthly": kline.generate_monthly(chart),
+        "daily_score": kline.daily_fortune_score(chart),
+        "crypto_local": kline.crypto_fortune_local(chart),
+    }
+    if len(_KLINE_CACHE) >= _KLINE_CACHE_MAX:
+        _KLINE_CACHE.pop(next(iter(_KLINE_CACHE)))
+    _KLINE_CACHE[chart.id] = (today, out)
+    return out
+
+
 @router.get("/{chart_id}")
 def get_local_kline(
     chart_id: int, session: Session = Depends(get_session), username: str = Depends(require_user)
 ):
     chart = _load_bazi_chart(session, chart_id, username)
-    timeline = kline.build_life_timeline(chart)
     ai_reading = _latest_kline_reading(session, chart_id)
     return {
         "chart_id": chart.id,
@@ -75,10 +98,7 @@ def get_local_kline(
         "engine_version": chart.engine_version,
         "four_pillars": chart.chart.get("四柱"),
         "dayun": chart.chart.get("大运") or [],
-        "yearly": kline.generate_yearly(chart, timeline),
-        "monthly": kline.generate_monthly(chart),
-        "daily_score": kline.daily_fortune_score(chart),
-        "crypto_local": kline.crypto_fortune_local(chart),
+        **_cached_local_kline(chart),
         "ai_reading": (
             {"id": ai_reading.id, "content": ai_reading.content, "computed_at": ai_reading.created_at.isoformat()}
             if ai_reading

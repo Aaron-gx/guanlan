@@ -157,7 +157,7 @@ export interface RuleReading {
 
 export interface CityProvince {
   name: string;
-  cities: { name: string; longitude: number }[];
+  cities: { name: string; longitude: number; districts?: { name: string; longitude: number }[] }[];
 }
 
 // ── 人生K线（与后端 kline 服务契约对齐） ─────────────────────

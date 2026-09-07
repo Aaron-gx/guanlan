@@ -44,8 +44,10 @@ export default function PersonForm({
   });
   const [city, setCity] = useState(() => profile?.birth_place?.split(" ")[1] ?? "");
   const [manualLon, setManualLon] = useState(false);
-  const [longitude, setLongitude] = useState<number | "">(profile?.longitude ?? "");
-  const [useTrueSolar, setUseTrueSolar] = useState(profile?.longitude != null);
+  const lon0 = profile?.longitude ?? "";
+  const lon0Valid = typeof lon0 === "number" && lon0 > 0; // 0 为数据源占位（无坐标），视为未开真太阳时
+  const [longitude, setLongitude] = useState<number | "">(lon0Valid ? lon0 : "");
+  const [useTrueSolar, setUseTrueSolar] = useState(lon0Valid);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -58,13 +60,13 @@ export default function PersonForm({
     setProvince(p);
     setCity("");
     const first = provinces.find((x) => x.name === p)?.cities?.[0];
-    if (first && useTrueSolar && !manualLon) setLongitude(first.longitude);
+    if (useTrueSolar && !manualLon) setLongitude(first && first.longitude > 0 ? first.longitude : "");
   }
 
   function pickCity(c: string) {
     setCity(c);
     const found = cities.find((x) => x.name === c);
-    if (found && useTrueSolar && !manualLon) setLongitude(found.longitude);
+    if (useTrueSolar && !manualLon) setLongitude(found && found.longitude > 0 ? found.longitude : "");
   }
 
   async function onSubmit(e: FormEvent) {
@@ -186,7 +188,7 @@ export default function PersonForm({
                 </button>
               </div>
             </div>
-            <div className="grid gap-[var(--space-md)] grid-cols-2 sm:grid-cols-5">
+            <div className="grid gap-[var(--space-md)] grid-cols-3 sm:grid-cols-5">
               <label className="block">
                 <span className="label-caps normal-case block text-[var(--color-ink-3)] mb-[var(--space-2xs)]">年</span>
                 <input

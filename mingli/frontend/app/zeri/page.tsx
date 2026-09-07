@@ -17,7 +17,10 @@ interface Recommend {
   days: DayInfo[];
 }
 
-const EVENTS = ["入宅", "开业", "动土", "婚嫁", "签约", "出行"];
+const EVENTS = [
+  "入宅", "搬家", "安床", "开业", "动土", "装修", "上梁", "婚嫁", "订婚", "签约",
+  "出行", "求职", "考试", "入学", "买车", "求医", "诉讼", "祭祀", "祈福", "安葬",
+];
 
 /* ── 家人冲煞对照：日支六冲 → 生肖 ── */
 const ZHI = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
@@ -76,7 +79,7 @@ export default function ZeriPage() {
 
   return (
     <div ref={revealRef}>
-      <main className="w-full max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
+      <main className="w-full max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-xl)] md:py-[var(--space-3xl)] flex flex-col gap-[var(--space-lg)]">
         <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--color-primary)] m-0" data-reveal>择日</h1>
 
         {/* 今日速览 */}
@@ -114,7 +117,7 @@ export default function ZeriPage() {
           <label className="block">
             <span className="label-caps normal-case block text-[var(--color-ink-3)] mb-[var(--space-xs)]">往后看几天</span>
             <select className="field" value={days} onChange={(e) => setDays(+e.target.value)}>
-              {[7, 14, 30].map((d) => <option key={d} value={d}>{d} 天</option>)}
+              {[7, 14, 30, 60, 90].map((d) => <option key={d} value={d}>{d} 天</option>)}
             </select>
           </label>
           <button className="btn" disabled={busy} data-state={busy ? "loading" : undefined}>

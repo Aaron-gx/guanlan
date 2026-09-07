@@ -27,7 +27,7 @@ export default function CasesPage() {
   );
 
   return (
-    <main className="max-w-[1180px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
+    <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] pt-[32px] pb-[80px]">
       <div className="mb-[18px]">
         <h1 className="!text-[1.625rem] font-display font-semibold text-[var(--ink)] m-0">{t("cases.title")}</h1>
         <p className="m-0 mt-[4px] text-[0.8125rem] text-[var(--ink-light)]">
