@@ -1,0 +1,602 @@
+[
+ {
+  "slug": "kobe_bryant",
+  "name": "科比·布莱恩特",
+  "name_en": "Kobe Bryant",
+  "category": "巨星陨落与意外",
+  "gender": "male",
+  "birth_date": "1978-08-23T10:00:00",
+  "birth_place": "Philadelphia, PA, USA",
+  "longitude": -75.1652,
+  "latitude": 39.9526,
+  "beijing": {
+   "year": 1978,
+   "month": 8,
+   "day": 23,
+   "hour": 22,
+   "minute": 0
+  },
+  "description": "2020年（庚子年）流年与年柱子午相冲，天克地冲。K线精准捕捉到生命能量的瞬间归零。",
+  "tags": [
+   "Sports",
+   "Legend",
+   "Accident"
+  ]
+ },
+ {
+  "slug": "leslie_cheung",
+  "name": "张国荣",
+  "name_en": "Leslie Cheung",
+  "category": "巨星陨落与意外",
+  "gender": "male",
+  "birth_date": "1956-09-12T05:00:00",
+  "birth_place": "Kowloon, Hong Kong",
+  "longitude": 114.1694,
+  "latitude": 22.3193,
+  "beijing": {
+   "year": 1956,
+   "month": 9,
+   "day": 12,
+   "hour": 4,
+   "minute": 0
+  },
+  "description": "2003年（癸未年），在名声大噪的表象下，心流K线（情绪指标）早已跌破安全线，预示了内心的崩塌。",
+  "tags": [
+   "Artist",
+   "Music",
+   "Depression"
+  ]
+ },
+ {
+  "slug": "bruce_lee",
+  "name": "李小龙",
+  "name_en": "Bruce Lee",
+  "category": "巨星陨落与意外",
+  "gender": "male",
+  "birth_date": "1940-11-27T07:12:00",
+  "birth_place": "San Francisco, CA, USA",
+  "longitude": -122.4194,
+  "latitude": 37.7749,
+  "beijing": {
+   "year": 1940,
+   "month": 11,
+   "day": 27,
+   "hour": 23,
+   "minute": 12
+  },
+  "description": "1973年（癸丑年），身体健康K线在极盛时期的突然断裂，一代宗师星宿陨落，展示了“七杀攻身”的凶险。",
+  "tags": [
+   "Martial Arts",
+   "Legend",
+   "Health"
+  ]
+ },
+ {
+  "slug": "steve_jobs",
+  "name": "史蒂夫·乔布斯",
+  "name_en": "Steve Jobs",
+  "category": "逆袭与实力爆发",
+  "gender": "male",
+  "birth_date": "1955-02-24T19:15:00",
+  "birth_place": "San Francisco, CA, USA",
+  "longitude": -122.4194,
+  "latitude": 37.7749,
+  "beijing": {
+   "year": 1955,
+   "month": 2,
+   "day": 25,
+   "hour": 11,
+   "minute": 15
+  },
+  "description": "1985年被开除（丑未相冲）跌入谷底，1997年回归苹果开启V型反转。验证了“库”被冲开后的巨大能量。",
+  "tags": [
+   "Tech",
+   "Innovation",
+   "Business"
+  ]
+ },
+ {
+  "slug": "elon_musk",
+  "name": "埃隆·马斯克",
+  "name_en": "Elon Musk",
+  "category": "逆袭与实力爆发",
+  "gender": "male",
+  "birth_date": "1971-06-28T06:30:00",
+  "birth_place": "Pretoria, South Africa",
+  "longitude": 28.2293,
+  "latitude": -25.7479,
+  "beijing": {
+   "year": 1971,
+   "month": 6,
+   "day": 28,
+   "hour": 12,
+   "minute": 30
+  },
+  "description": "2008年濒临破产压力线触顶，随后十年走入“食神制杀”大运，事业K线呈指数级拉升。",
+  "tags": [
+   "Tech",
+   "Space",
+   "Business"
+  ]
+ },
+ {
+  "slug": "jk_rowling",
+  "name": "J.K.罗琳",
+  "name_en": "J.K. Rowling",
+  "category": "逆袭与实力爆发",
+  "gender": "female",
+  "birth_date": "1965-07-31T14:00:00",
+  "birth_place": "Yate, UK",
+  "longitude": -2.416,
+  "latitude": 51.539,
+  "beijing": {
+   "year": 1965,
+   "month": 7,
+   "day": 31,
+   "hour": 21,
+   "minute": 0
+  },
+  "description": "从单亲妈妈的困顿（低位横盘），到《哈利波特》出版后的“文昌运”爆发，财富K线垂直拉升。",
+  "tags": [
+   "Literature",
+   "Creativity",
+   "Wealth"
+  ]
+ },
+ {
+  "slug": "microsoft",
+  "name": "微软",
+  "name_en": "Microsoft",
+  "category": "商业帝国运势",
+  "gender": "male",
+  "birth_date": "1975-04-04T09:00:00",
+  "birth_place": "Albuquerque, NM, USA",
+  "longitude": -106.6504,
+  "latitude": 35.0844,
+  "beijing": {
+   "year": 1975,
+   "month": 4,
+   "day": 4,
+   "hour": 23,
+   "minute": 0
+  },
+  "description": "科技界“常青树”。2014年纳德拉上任（换运）后，云业务带来第二增长曲线，K线突破前期高点。",
+  "tags": [
+   "Tech",
+   "Corporate",
+   "Software"
+  ]
+ },
+ {
+  "slug": "tencent",
+  "name": "腾讯",
+  "name_en": "Tencent",
+  "category": "商业帝国运势",
+  "gender": "male",
+  "birth_date": "1998-11-11T09:00:00",
+  "birth_place": "Shenzhen, China",
+  "longitude": 114.0579,
+  "latitude": 22.5431,
+  "beijing": {
+   "year": 1998,
+   "month": 11,
+   "day": 11,
+   "hour": 9,
+   "minute": 0
+  },
+  "description": "2021-2022年遭遇监管寒冬时的K线回撤与盘整，符合“官杀克身”的流年特征。",
+  "tags": [
+   "Tech",
+   "Social",
+   "Gaming"
+  ]
+ },
+ {
+  "slug": "alibaba",
+  "name": "阿里巴巴",
+  "name_en": "Alibaba",
+  "category": "商业帝国运势",
+  "gender": "male",
+  "birth_date": "1999-04-04T09:00:00",
+  "birth_place": "Hangzhou, China",
+  "longitude": 120.1551,
+  "latitude": 30.2741,
+  "beijing": {
+   "year": 1999,
+   "month": 4,
+   "day": 4,
+   "hour": 9,
+   "minute": 0
+  },
+  "description": "验证其电商帝国的崛起，以及近几年在关键流年节点的运势波动，展示企业生命周期中的“调整期”。",
+  "tags": [
+   "E-commerce",
+   "Tech",
+   "Business"
+  ]
+ },
+ {
+  "slug": "softbank",
+  "name": "软银",
+  "name_en": "SoftBank",
+  "category": "商业帝国运势",
+  "gender": "male",
+  "birth_date": "1981-09-03T09:00:00",
+  "birth_place": "Tokyo, Japan",
+  "longitude": 139.6503,
+  "latitude": 35.6762,
+  "beijing": {
+   "year": 1981,
+   "month": 9,
+   "day": 3,
+   "hour": 8,
+   "minute": 0
+  },
+  "description": "极度激进的投资风格导致K线呈现“大开大合”。验证其在WeWork投资失败（破财）与阿里投资成功之间的振幅。",
+  "tags": [
+   "Investment",
+   "Finance",
+   "Risk"
+  ]
+ },
+ {
+  "slug": "chatgpt",
+  "name": "ChatGPT",
+  "name_en": "ChatGPT",
+  "category": "AI纪元与科技新贵",
+  "gender": "male",
+  "birth_date": "2022-11-30T10:00:00",
+  "birth_place": "San Francisco, CA, USA",
+  "longitude": -122.4194,
+  "latitude": 37.7749,
+  "beijing": {
+   "year": 2022,
+   "month": 12,
+   "day": 1,
+   "hour": 2,
+   "minute": 0
+  },
+  "description": "诞生于水木清华之时，K线起步即巅峰，开启了人类AI时代的“离火运”大门。",
+  "tags": [
+   "AI",
+   "Innovation",
+   "Tech"
+  ]
+ },
+ {
+  "slug": "sora",
+  "name": "Sora",
+  "name_en": "Sora",
+  "category": "AI纪元与科技新贵",
+  "gender": "male",
+  "birth_date": "2024-02-15T10:00:00",
+  "birth_place": "San Francisco, CA, USA",
+  "longitude": -122.4194,
+  "latitude": 37.7749,
+  "beijing": {
+   "year": 2024,
+   "month": 2,
+   "day": 16,
+   "hour": 2,
+   "minute": 0
+  },
+  "description": "甲辰龙年新春发布，K线显示出极强的“视觉/火”属性爆发，验证其对视觉领域的冲击力。",
+  "tags": [
+   "AI",
+   "Video",
+   "Future"
+  ]
+ },
+ {
+  "slug": "gemini",
+  "name": "Gemini",
+  "name_en": "Gemini",
+  "category": "AI纪元与科技新贵",
+  "gender": "male",
+  "birth_date": "2023-12-06T10:00:00",
+  "birth_place": "Mountain View, CA, USA",
+  "longitude": -122.0839,
+  "latitude": 37.3861,
+  "beijing": {
+   "year": 2023,
+   "month": 12,
+   "day": 7,
+   "hour": 2,
+   "minute": 0
+  },
+  "description": "作为挑战者诞生，验证其在激烈的“比肩劫财”竞争格局中，如何通过技术迭代修复K线走势。",
+  "tags": [
+   "AI",
+   "Google",
+   "Tech"
+  ]
+ },
+ {
+  "slug": "grok",
+  "name": "Grok",
+  "name_en": "Grok",
+  "category": "AI纪元与科技新贵",
+  "gender": "male",
+  "birth_date": "2023-11-04T10:00:00",
+  "birth_place": "San Francisco, CA, USA",
+  "longitude": -122.4194,
+  "latitude": 37.7749,
+  "beijing": {
+   "year": 2023,
+   "month": 11,
+   "day": 5,
+   "hour": 1,
+   "minute": 0
+  },
+  "description": "继承了马斯克的“叛逆”基因，K线走势波动较大，显示出不同于传统AI的“伤官”特性（主创新与反骨）。",
+  "tags": [
+   "AI",
+   "xAI",
+   "Elon Musk"
+  ]
+ },
+ {
+  "slug": "x_com",
+  "name": "X.com",
+  "name_en": "X.com",
+  "category": "AI纪元与科技新贵",
+  "gender": "male",
+  "birth_date": "2023-07-23T10:00:00",
+  "birth_place": "San Francisco, CA, USA",
+  "longitude": -122.4194,
+  "latitude": 37.7749,
+  "beijing": {
+   "year": 2023,
+   "month": 7,
+   "day": 24,
+   "hour": 1,
+   "minute": 0
+  },
+  "description": "验证从Twitter到X的“改名换运”。K线在改名初期经历剧烈震荡，随后在混乱中寻找新的平衡点。",
+  "tags": [
+   "Social Media",
+   "Rebranding",
+   "Tech"
+  ]
+ },
+ {
+  "slug": "bitcoin",
+  "name": "比特币",
+  "name_en": "Bitcoin",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "2009-01-03T18:15:05",
+  "birth_place": "Internet (UTC)",
+  "longitude": 0.0,
+  "latitude": 0.0,
+  "beijing": {
+   "year": 2009,
+   "month": 1,
+   "day": 4,
+   "hour": 2,
+   "minute": 15
+  },
+  "description": "验证2017/2021牛市与2022熊市的周期，数字黄金的王者K线。",
+  "tags": [
+   "Crypto",
+   "Blockchain",
+   "Finance"
+  ]
+ },
+ {
+  "slug": "ethereum",
+  "name": "以太坊",
+  "name_en": "Ethereum",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "2015-07-30T15:00:00",
+  "birth_place": "Internet (UTC)",
+  "longitude": 0.0,
+  "latitude": 0.0,
+  "beijing": {
+   "year": 2015,
+   "month": 7,
+   "day": 30,
+   "hour": 23,
+   "minute": 0
+  },
+  "description": "智能合约之王的稳健上升通道，DeFi Summer的爆发点。",
+  "tags": [
+   "Crypto",
+   "Smart Contract",
+   "Tech"
+  ]
+ },
+ {
+  "slug": "usdt",
+  "name": "泰达币",
+  "name_en": "USDT",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "2014-10-06T10:00:00",
+  "birth_place": "Hong Kong",
+  "longitude": 114.1694,
+  "latitude": 22.3193,
+  "beijing": {
+   "year": 2014,
+   "month": 10,
+   "day": 6,
+   "hour": 10,
+   "minute": 0
+  },
+  "description": "作为币圈“美元”，验证其在多次监管风暴（官杀攻身）中依然屹立不倒的“身强”格。",
+  "tags": [
+   "Crypto",
+   "Stablecoin",
+   "Finance"
+  ]
+ },
+ {
+  "slug": "bnb",
+  "name": "币安币",
+  "name_en": "BNB",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "2017-07-14T10:00:00",
+  "birth_place": "Shanghai, China",
+  "longitude": 121.4737,
+  "latitude": 31.2304,
+  "beijing": {
+   "year": 2017,
+   "month": 7,
+   "day": 14,
+   "hour": 10,
+   "minute": 0
+  },
+  "description": "交易所龙头的帝旺运势，穿越牛熊的强劲表现。",
+  "tags": [
+   "Crypto",
+   "Exchange",
+   "Platform"
+  ]
+ },
+ {
+  "slug": "xrp",
+  "name": "瑞波币",
+  "name_en": "XRP",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "2012-06-02T10:00:00",
+  "birth_place": "San Francisco, CA, USA",
+  "longitude": -122.4194,
+  "latitude": 37.7749,
+  "beijing": {
+   "year": 2012,
+   "month": 6,
+   "day": 3,
+   "hour": 1,
+   "minute": 0
+  },
+  "description": "验证其长期受SEC诉讼（官符）压制下的K线盘整，以及胜诉利好带来的瞬间释放。",
+  "tags": [
+   "Crypto",
+   "Payment",
+   "Finance"
+  ]
+ },
+ {
+  "slug": "solana",
+  "name": "索拉纳",
+  "name_en": "Solana",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "2020-03-16T10:00:00",
+  "birth_place": "San Francisco, CA, USA",
+  "longitude": -122.4194,
+  "latitude": 37.7749,
+  "beijing": {
+   "year": 2020,
+   "month": 3,
+   "day": 17,
+   "hour": 1,
+   "minute": 0
+  },
+  "description": "验证其在FTX崩盘时的被“牵连”暴跌，以及2023年浴火重生的“涅槃”走势。",
+  "tags": [
+   "Crypto",
+   "Blockchain",
+   "Performance"
+  ]
+ },
+ {
+  "slug": "dogecoin",
+  "name": "狗狗币",
+  "name_en": "Dogecoin",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "2013-12-06T10:00:00",
+  "birth_place": "Portland, OR, USA",
+  "longitude": -122.6784,
+  "latitude": 45.5152,
+  "beijing": {
+   "year": 2013,
+   "month": 12,
+   "day": 7,
+   "hour": 2,
+   "minute": 0
+  },
+  "description": "验证其作为Meme鼻祖的“偏财”属性，极易受情绪影响的剧烈波动。",
+  "tags": [
+   "Crypto",
+   "Meme",
+   "Culture"
+  ]
+ },
+ {
+  "slug": "ftx",
+  "name": "FTX",
+  "name_en": "FTX",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "2019-05-08T10:00:00",
+  "birth_place": "Hong Kong",
+  "longitude": 114.1694,
+  "latitude": 22.3193,
+  "beijing": {
+   "year": 2019,
+   "month": 5,
+   "day": 8,
+   "hour": 10,
+   "minute": 0
+  },
+  "description": "反面教材。验证其八字中隐含的“劫财”风险，在流年冲击下瞬间归零的金融惨案。",
+  "tags": [
+   "Crypto",
+   "Exchange",
+   "Collapse"
+  ]
+ },
+ {
+  "slug": "japan_bubble",
+  "name": "日本泡沫经济",
+  "name_en": "Japan Bubble",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "1947-05-03T10:00:00",
+  "birth_place": "Tokyo, Japan",
+  "longitude": 139.6503,
+  "latitude": 35.6762,
+  "beijing": {
+   "year": 1947,
+   "month": 5,
+   "day": 3,
+   "hour": 9,
+   "minute": 0
+  },
+  "description": "验证经济泡沫破裂的“M头”大顶，国运流年的重大转折。",
+  "tags": [
+   "History",
+   "Economy",
+   "Bubble"
+  ]
+ },
+ {
+  "slug": "lehman_brothers",
+  "name": "雷曼兄弟",
+  "name_en": "Lehman Brothers",
+  "category": "虚拟资产与宏观",
+  "gender": "male",
+  "birth_date": "1850-01-01T10:00:00",
+  "birth_place": "Montgomery, AL, USA",
+  "longitude": -86.3077,
+  "latitude": 32.3792,
+  "beijing": {
+   "year": 1850,
+   "month": 1,
+   "day": 1,
+   "hour": 23,
+   "minute": 50
+  },
+  "description": "验证百年基业在太岁冲击下的归零，传统金融的“死门”。",
+  "tags": [
+   "Finance",
+   "History",
+   "Crisis"
+  ]
+ }
+]
