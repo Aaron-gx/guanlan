@@ -117,7 +117,9 @@ def daily_overview(person_id: int, session: Session = Depends(get_session), user
     """基于某人最新八字盘的今日速览。"""
     access.assert_person(session, person_id, username)
     chart = session.exec(
-        select(Chart).where(Chart.person_id == person_id).order_by(Chart.id.desc())  # type: ignore[union-attr]
+        select(Chart)
+        .where(Chart.person_id == person_id, Chart.system == "bazi")  # type: ignore[union-attr]
+        .order_by(Chart.id.desc())  # type: ignore[union-attr]
     ).first()
     if chart is None:
         raise HTTPException(404, "该人物暂无八字盘")

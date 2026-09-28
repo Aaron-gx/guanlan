@@ -39,9 +39,11 @@ export default function ChartPage({ params }: { params: Promise<{ id: string }> 
       .get<BaziChart>(`/api/chart/${id}`)
       .then((c) => {
         setChart(c);
+        // 轻规则报告仅八字盘适用（紫微等 custom chart 结构不同）
+        if (c.system !== "bazi") return null;
         return api.post<RuleReading>("/api/reading/rule", { chart_id: c.id });
       })
-      .then(setReading)
+      .then((r) => setReading(r))
       .catch((e) => setError(String(e instanceof Error ? e.message : e)));
   }, [id]);
 
@@ -70,7 +72,35 @@ export default function ChartPage({ params }: { params: Promise<{ id: string }> 
     );
   }
 
-  if (!chart || !reading) {
+  if (!chart) {
+    return (
+      <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-2xl)]">
+        <p className="text-[0.875rem] text-[var(--ink-light)]">排盘读取中…</p>
+      </main>
+    );
+  }
+
+  // 非八字盘（紫微等 custom chart）：本工作台只展示八字盘，给出指引而非报错
+  if (chart.system !== "bazi") {
+    return (
+      <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-2xl)]">
+        <div className="alert">
+          这张是 {chart.engine_name || chart.system} 盘（{chart.system}），八字工作台只展示八字命盘。
+          请到对应体系页查看：
+          {chart.system === "ziwei" && (
+            <Link href="/ziwei" className="block mt-[var(--space-xs)] no-underline" style={{ color: "var(--brand)" }}>
+              前往紫微斗数 →
+            </Link>
+          )}
+          <Link href="/" className="block mt-[var(--space-xs)] no-underline" style={{ color: "var(--brand)" }}>
+            ← 返回首页（我的命盘）
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
+  if (!reading) {
     return (
       <main className="max-w-[1180px] 2xl:max-w-[1320px] mx-auto px-[var(--space-md)] md:px-[28px] py-[var(--space-2xl)]">
         <p className="text-[0.875rem] text-[var(--ink-light)]">排盘读取中…</p>

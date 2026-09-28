@@ -28,6 +28,12 @@ def create_rule_reading(
     if chart is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "命盘不存在")
     access.assert_person(session, chart.person_id, username)
+    if chart.system != "bazi":
+        # 紫微等 custom chart 的盘面结构不同，规则报告仅适用于八字盘
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "轻规则报告仅支持八字盘（该盘为 " + chart.system + "，请在对应体系页查看）",
+        )
 
     # 同盘幂等：已有规则报告则直接返回（规则是确定性的，重算无意义）
     existing = session.exec(

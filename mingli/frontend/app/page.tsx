@@ -36,10 +36,11 @@ export default function HomePage() {
       const withCharts = await Promise.all(
         list.map(async (p) => {
           try {
-            const charts = await api.get<{ id: number; summary: { 四柱: Record<string, string> } }[]>(
-              `/api/chart/person/${p.id}/all`
-            );
-            const latest = charts[0];
+            const charts = await api.get<
+              { id: number; system: string; summary: { 四柱: Record<string, string> } }[]
+            >(`/api/chart/person/${p.id}/all`);
+            // 「命盘」卡片只认八字盘：紫微等 custom chart 存库后排在最新，不能拿来做八字卡片入口
+            const latest = charts.find((c) => c.system === "bazi");
             return {
               ...p,
               latest_chart: latest
