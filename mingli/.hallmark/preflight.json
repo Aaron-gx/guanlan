@@ -1,7 +1,0 @@
-{
-  "font_stack": "system stacks (Noto Serif SC/Songti display + system sans body)",
-  "palette": "locked tokens from tokens.css (跃渊)",
-  "motion": "gsap 3.12 (motion-on)",
-  "framework": "Next.js 15 + Tailwind 3.4",
-  "notes": "design system locked by 策划书; pages must share the system"
-}

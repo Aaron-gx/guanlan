@@ -4,16 +4,27 @@ node_modules/
 out/
 __pycache__/
 *.pyc
+*.tsbuildinfo
+.pytest_cache/
 *.log
 
 # 本地工具状态
 .workbuddy/
+.mimosa/
+.zcode/
+.hallmark/
 
 # 敏感与个人数据（部署时单独传输，不入库）
 mingli/cookies.txt
 mingli/data/.env
 mingli/data/*.db
 mingli/data/*.db-journal
+mingli/data/*.db-wal
+mingli/data/*.db-shm
+mingli/data/*.bak*
+
+# Docker 镜像包：单文件 160MB+，走 scp 单独传输，绝不入库
+mingli/dist/
 
 # 系统杂项
 .DS_Store
@@ -21,6 +32,3 @@ Thumbs.db
 
 # 参考用第三方项目，不入库
 github/
-
-# 本地工具
-.mimosa/

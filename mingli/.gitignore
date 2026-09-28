@@ -1,6 +1,9 @@
 # 数据与密钥（绝不入库）
 data/
 *.db
+*.db-wal
+*.db-shm
+*.bak*
 .env
 
 # Python
@@ -9,10 +12,18 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Node
+# Node / Next
 node_modules/
 .next/
 out/
+*.tsbuildinfo
+
+# Docker 镜像包（体积大，单独传输）
+dist/
+
+# 本地工具状态
+.hallmark/
+.mimosa/
 
 # 系统
 .DS_Store

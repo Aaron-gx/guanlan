@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-**初始密码**：首次启动自动生成，查看 `data/.env` 的 `MINGLI_ADMIN_PASSWORD`（用户名 `master`）。密钥同目录，勿入库。
+**初始密码**：用户名 `master`，密码取环境变量 `MINGLI_ADMIN_PASSWORD`，未设置时回退为 `admin`（公网部署前务必设置强密码）。密钥存 `data/.env`，勿入库。
 
 ## 测试
 
